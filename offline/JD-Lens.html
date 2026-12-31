@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NLcZGGFGPjt1tmoFQeNj14Hz2iTEGrSJjzuGwaOWOfs='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ug+ua+H8R+FS1eQDhEx9c9pHQQ1dboKcP59YrThD97U='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JD Lens · 离线核对清单</title>
 <style>
@@ -28,6 +28,8 @@ section { background:white; border:1px solid var(--line); border-radius:14px; pa
 .decision-preview strong { letter-spacing:normal }
 #jd { scroll-margin-top:80px }
 #scenario { margin-top:12px; background:#eef4ee; border-radius:8px; padding:12px; color:var(--ink) }
+#change { margin-top:14px; padding:14px; border-radius:8px; background:#fff5db }
+#change p { margin-bottom:12px; color:#67451c }
 #review[data-example] #summary { display:none }
 #review[data-example] #entries { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px }
 #review[data-example] h3 { min-height:3.3em }
@@ -140,6 +142,14 @@ footer { margin-top:16px }
   <textarea id="background" rows="3" spellcheck="false" autocomplete="off" placeholder="写下项目分工、真实产出、可到岗时间等。"></textarea>
   <div class="row"><small>JD 最多 15,000 字符，背景最多 10,000 字符。</small><button id="cancel" hidden>放弃编辑</button><button class="primary" id="start">开始手动核对</button></div>
   <p id="message" role="alert"></p>
+  <div id="change" role="group" aria-labelledby="change-message" tabindex="-1" hidden>
+    <p id="change-message"></p>
+    <div class="row">
+      <button id="restart" class="primary">全部重新核对</button>
+      <button id="reuse">沿用相同条目</button>
+      <button id="restore">返回原清单</button>
+    </div>
+  </div>
   </section>
 </div>
 <section id="review" hidden tabindex="-1" aria-label="手动核对清单">
@@ -164,17 +174,39 @@ export const states = ["待确认", "满足", "部分满足", "未满足"]      
 // Preserve alternatives, decimals, version numbers and terms such as C++.
 export function createReview(jd        )               {
   const lines = jd.split(/[\r\n；;。\u2028\u2029]+/u)
-    .map((line) => line.trim().replace(/^(?:[•●▪◆]|[-*]\s+|\d{1,2}[、)]|\d{1,2}\.\s+)\s*/u, ""))
+    .map((line) => line.trim().replace(/^(?:[•●▪◆]|[-*]\s+|\d{1,2}(?:、(?!\s*\p{N})|\)|\.\s+))\s*/u, ""))
     .filter((line) => /[\p{L}\p{N}]/u.test(line));
   return Array.from(new Set(lines), (text) => ({
     text, category: "未分类", status: "待确认", note: "",
   }));
 }
 
+// Only carry work across changed inputs after the user picks that option.
+export function planReview(previous              , fresh              ) {
+  const edited = new Map(previous.filter((item) =>
+    item.category !== "未分类" || item.status !== "待确认" || item.note
+  ).map((item) => [item.text, item]));
+  let kept = 0;
+  const merged = fresh.map((item) => {
+    const match = edited.get(item.text);
+    if (!match) return item;
+    kept++;
+    return { ...match };
+  });
+  const removed = edited.size - kept;
+  const message = "输入已修改。" + (kept ? "可沿用 " + kept + " 条原文相同的分类、判断和笔记，请重新核实。" : "")
+    + (removed ? "有 " + removed + " 条已改写或移除的记录无法沿用。" : "")
+    + "换了岗位建议重新核对。确认后会替换原清单。";
+  return { fresh, merged, kept, removed, message };
+}
+
 // Prompts never set a category or decide whether the applicant qualifies.
 export function reviewHint(text        )         {
   const minimum = text.match(/至少|不少于|不低于|必须|仅限|\b(?:must|required|at least)\b/i)?.[0];
-  const preference = text.match(/优先(?!级|顺序|处理|安排|考虑用户)|加分项?|\b(?:preferred|nice[- ]to[- ]have)\b/i)?.[0];
+  // “优先响应” describes work order. Treat only clear hiring preferences as a hint.
+  const preference = text.match(/加分项?|\b(?:preferred|nice[- ]to[- ]have)\b/i)?.[0]
+    ?? (/(?:经验|经历|背景|相关|者|专业|学历|学位|毕业生|在校生|到岗|实习|天|日|周|月|年|技能|作品|证书|能力|熟练|同学|人选|候选人)\s*优先(?!级|顺序|响应|解决|处理|安排)|优先(?:录用|招聘|面试|考虑有)/.test(text)
+      ? "优先" : undefined);
   const schedule = /到岗|出勤|每周|每星期|实习期/.test(text);
   if (/(?:不|无|非)(?:是)?(?:必须|要求|需要)|不限|无需|不强制|非硬性|\bnot required\b/i.test(text)) {
     return "这里有限制放宽的说法。先看它具体修饰哪一项，再判断其他条件。";
@@ -252,6 +284,7 @@ export const availabilityExamples = [
 const el = id => document.getElementById(id);
 const jd = el("jd"), background = el("background"), size = 5;
 let items = [], page = 0, dirty = false, snapshot = "";
+let pending = null;
 const samples = availabilityExamples.map(({ status, note }) => [
   { text:"每周至少到岗 3 天", category:"硬门槛", status, note },
   { text:"有产品实习经历优先", category:"加分项", status:"未满足",
@@ -282,6 +315,10 @@ el("write").onclick = () => {
 
 function updateInput() {
   el("message").textContent = "";
+  pending = null;
+  el("change").hidden = true;
+  el("start").textContent = items.length && snapshot === jd.value && el("reference").textContent === background.value
+    ? "继续核对" : "开始手动核对";
 }
 jd.oninput = background.oninput = updateInput;
 el("example").onclick = () => {
@@ -302,25 +339,39 @@ el("start").onclick = () => {
     jd.focus();
     return;
   }
-  const previous = new Map(items.map(item => [item.text, item]));
-  const retained = new Set(next.map(item => item.text));
-  if (items.some(item => !retained.has(item.text) && (item.note || item.category !== "未分类" || item.status !== "待确认"))
-    && !confirm("修改或删除的条目将失去原有记录。取消后可点「放弃编辑」返回原清单下载。继续吗？")) return;
-  items = next.map(item => previous.get(item.text) || item);
+  if (items.length && snapshot === jd.value && el("reference").textContent === background.value) {
+    el("input").hidden = true;
+    show(page);
+    return;
+  }
+  const plan = planReview(items, next);
+  if (!plan.kept && !plan.removed) return begin(next);
+  pending = plan;
+  el("change-message").textContent = plan.message;
+  el("change").hidden = false;
+  el("reuse").hidden = !plan.kept;
+  el("change").focus();
+};
+el("restart").onclick = () => pending && begin(pending.fresh);
+el("reuse").onclick = () => pending && begin(pending.merged);
+function begin(rows) {
+  items = rows;
   snapshot = jd.value;
   el("input").hidden = true;
   el("reference").textContent = background.value;
+  updateInput();
   show(0);
-};
+}
 
 el("edit").onclick = el("own").onclick = () => {
   demo = false;
   el("review").hidden = true;
   el("cancel").hidden = !items.length;
   el("input").hidden = false;
+  updateInput();
   jd.focus();
 };
-el("cancel").onclick = () => {
+el("restore").onclick = el("cancel").onclick = () => {
   jd.value = snapshot;
   background.value = el("reference").textContent;
   updateInput();
@@ -401,9 +452,9 @@ function show(index) {
   el("range").textContent = demo ? "虚构示例 · AI 产品实习生" :
     "第 " + (start + 1) + "–" + Math.min(start + size, rows.length) + " 条，共 " + rows.length + " 条";
   el("pager").hidden = pages < 2;
-  el("page").textContent = (page + 1) + " / " + pages;
-  el("prev").disabled = page === 0;
-  el("next").disabled = page === pages - 1;
+  el("page").textContent = (index + 1) + " / " + pages;
+  el("prev").disabled = index === 0;
+  el("next").disabled = index === pages - 1;
   updateSummary();
   el("review").hidden = false;
   el("review").focus({ preventScroll:true });

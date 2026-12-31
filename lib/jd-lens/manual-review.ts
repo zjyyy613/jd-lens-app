@@ -11,17 +11,39 @@ export type ReviewItem = {
 // Preserve alternatives, decimals, version numbers and terms such as C++.
 export function createReview(jd: string): ReviewItem[] {
   const lines = jd.split(/[\r\n；;。\u2028\u2029]+/u)
-    .map((line) => line.trim().replace(/^(?:[•●▪◆]|[-*]\s+|\d{1,2}[、)]|\d{1,2}\.\s+)\s*/u, ""))
+    .map((line) => line.trim().replace(/^(?:[•●▪◆]|[-*]\s+|\d{1,2}(?:、(?!\s*\p{N})|\)|\.\s+))\s*/u, ""))
     .filter((line) => /[\p{L}\p{N}]/u.test(line));
   return Array.from(new Set(lines), (text) => ({
     text, category: "未分类", status: "待确认", note: "",
   }));
 }
 
+// Only carry work across changed inputs after the user picks that option.
+export function planReview(previous: ReviewItem[], fresh: ReviewItem[]) {
+  const edited = new Map(previous.filter((item) =>
+    item.category !== "未分类" || item.status !== "待确认" || item.note
+  ).map((item) => [item.text, item]));
+  let kept = 0;
+  const merged = fresh.map((item) => {
+    const match = edited.get(item.text);
+    if (!match) return item;
+    kept++;
+    return { ...match };
+  });
+  const removed = edited.size - kept;
+  const message = "输入已修改。" + (kept ? "可沿用 " + kept + " 条原文相同的分类、判断和笔记，请重新核实。" : "")
+    + (removed ? "有 " + removed + " 条已改写或移除的记录无法沿用。" : "")
+    + "换了岗位建议重新核对。确认后会替换原清单。";
+  return { fresh, merged, kept, removed, message };
+}
+
 // Prompts never set a category or decide whether the applicant qualifies.
 export function reviewHint(text: string): string {
   const minimum = text.match(/至少|不少于|不低于|必须|仅限|\b(?:must|required|at least)\b/i)?.[0];
-  const preference = text.match(/优先(?!级|顺序|处理|安排|考虑用户)|加分项?|\b(?:preferred|nice[- ]to[- ]have)\b/i)?.[0];
+  // “优先响应” describes work order. Treat only clear hiring preferences as a hint.
+  const preference = text.match(/加分项?|\b(?:preferred|nice[- ]to[- ]have)\b/i)?.[0]
+    ?? (/(?:经验|经历|背景|相关|者|专业|学历|学位|毕业生|在校生|到岗|实习|天|日|周|月|年|技能|作品|证书|能力|熟练|同学|人选|候选人)\s*优先(?!级|顺序|响应|解决|处理|安排)|优先(?:录用|招聘|面试|考虑有)/.test(text)
+      ? "优先" : undefined);
   const schedule = /到岗|出勤|每周|每星期|实习期/.test(text);
   if (/(?:不|无|非)(?:是)?(?:必须|要求|需要)|不限|无需|不强制|非硬性|\bnot required\b/i.test(text)) {
     return "这里有限制放宽的说法。先看它具体修饰哪一项，再判断其他条件。";

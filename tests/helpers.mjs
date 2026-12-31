@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import ts from "typescript";
+import * as manualReview from "../lib/jd-lens/manual-review.ts";
 const require = createRequire(import.meta.url);
 export const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -46,6 +47,7 @@ export function componentHarness(path, { auth = {}, configured = true, status = 
     "@/lib/supabase/client": { createClient: () => configured ? { auth } : null },
     "@/lib/supabase/config": { getSupabaseConfig: () => configured ? { url: "https://example.supabase.co", key: "test" } : null },
     "./AuthProvider": { useAuthStatus: () => state.status },
+    "@/lib/jd-lens/manual-review": manualReview,
     "./AuthControls": "controls",
   };
   const exports = load(path, { ...doubles, ...extraDoubles }, { location: { origin: "http://localhost:3000" } });

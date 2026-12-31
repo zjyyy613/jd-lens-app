@@ -4,7 +4,7 @@
 
 把招聘 JD 和自己的经历放在一起，先查哪些条件决定你能不能投，再找出简历里值得展开的那一句。适合找第一份实习、跨专业求职和转行的人。
 
-**[下载离线版 · 浏览器打开就能用](https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.1/JD-Lens.html)**　·　[看完整分析报告](docs/example.txt)　·　[English](README.en.md)　·　[MIT](LICENSE)
+**[下载离线版 · 浏览器打开就能用](https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.2/JD-Lens.html)**　·　[看完整分析报告](docs/example.txt)　·　[English](README.en.md)　·　[MIT](LICENSE)
 
 <picture>
   <source media="(max-width: 700px)" srcset="docs/decision-small.gif">
@@ -37,13 +37,15 @@
 
 ## 换成你正在犹豫的岗位
 
-1. [下载 JD-Lens.html](https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.1/JD-Lens.html)，用浏览器打开，点「核对我的 JD」。粘贴职位描述，尽量每行一项。
+1. [下载 JD-Lens.html](https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.2/JD-Lens.html)，用浏览器打开，点「核对我的 JD」。粘贴职位描述，尽量每行一项。
 2. 工具会拆分、去重，在部分原文下给出提示。例如「每周至少 3 天，5 天优先」会提醒你分开核对最低要求和加分项。你决定每条的分类和满足情况，写下证据或待问的问题。
 3. 下载按硬门槛、核心能力和加分项分组的 TXT。先看还有哪些门槛待确认，再把能在面试里讲清楚的经历写进简历。
 
+**换岗位时**，点「返回编辑」即可修改 JD 和背景。已有笔记时，可以重新核对，或只沿用原文相同的条目。换公司、换课表后，记得重新判断出勤和通勤条件。
+
 **离线版**只在当前页面运行。提示来自本地关键词规则，可能漏掉或误解语境。它不会上传经历、调用 AI 或自动保存。刷新或关闭前请下载清单。[查看单文件源码](offline/JD-Lens.html)
 
-**自部署网页版**还可以用 AI 逐条比对 JD 和经历。报告会区分招聘方明确写出的要求、从职责推断的能力，以及你提供的直接或可迁移证据。点建议里的编号就能回到对应要求，核对判断依据。你可以勾选行动、复制清单、下载 TXT 或打印成 PDF。请自行复核，报告不预测录用概率。
+**自部署网页版**还可以用 AI 逐条比对 JD 和经历。报告会区分招聘方明确写出的要求、从职责推断的能力，以及你提供的直接或可迁移证据。点击建议下的「对应要求」就能回到原文。新报告里的 JD 引文必须能在你粘贴的内容中找到。引文能对上，推断仍可能出错。你可以勾选行动、复制清单、下载 TXT 或打印成 PDF。报告不预测录用概率。
 
 <details>
 <summary>查看网页版输入和报告截图</summary>

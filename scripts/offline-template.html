@@ -28,6 +28,8 @@ section { background:white; border:1px solid var(--line); border-radius:14px; pa
 .decision-preview strong { letter-spacing:normal }
 #jd { scroll-margin-top:80px }
 #scenario { margin-top:12px; background:#eef4ee; border-radius:8px; padding:12px; color:var(--ink) }
+#change { margin-top:14px; padding:14px; border-radius:8px; background:#fff5db }
+#change p { margin-bottom:12px; color:#67451c }
 #review[data-example] #summary { display:none }
 #review[data-example] #entries { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px }
 #review[data-example] h3 { min-height:3.3em }
@@ -107,6 +109,14 @@ footer { margin-top:16px }
   <textarea id="background" rows="3" spellcheck="false" autocomplete="off" placeholder="写下项目分工、真实产出、可到岗时间等。"></textarea>
   <div class="row"><small>JD 最多 15,000 字符，背景最多 10,000 字符。</small><button id="cancel" hidden>放弃编辑</button><button class="primary" id="start">开始手动核对</button></div>
   <p id="message" role="alert"></p>
+  <div id="change" role="group" aria-labelledby="change-message" tabindex="-1" hidden>
+    <p id="change-message"></p>
+    <div class="row">
+      <button id="restart" class="primary">全部重新核对</button>
+      <button id="reuse">沿用相同条目</button>
+      <button id="restore">返回原清单</button>
+    </div>
+  </div>
   </section>
 </div>
 <section id="review" hidden tabindex="-1" aria-label="手动核对清单">
@@ -130,6 +140,7 @@ footer { margin-top:16px }
 const el = id => document.getElementById(id);
 const jd = el("jd"), background = el("background"), size = 5;
 let items = [], page = 0, dirty = false, snapshot = "";
+let pending = null;
 const samples = availabilityExamples.map(({ status, note }) => [
   { text:"每周至少到岗 3 天", category:"硬门槛", status, note },
   { text:"有产品实习经历优先", category:"加分项", status:"未满足",
@@ -160,6 +171,10 @@ el("write").onclick = () => {
 
 function updateInput() {
   el("message").textContent = "";
+  pending = null;
+  el("change").hidden = true;
+  el("start").textContent = items.length && snapshot === jd.value && el("reference").textContent === background.value
+    ? "继续核对" : "开始手动核对";
 }
 jd.oninput = background.oninput = updateInput;
 el("example").onclick = () => {
@@ -180,25 +195,39 @@ el("start").onclick = () => {
     jd.focus();
     return;
   }
-  const previous = new Map(items.map(item => [item.text, item]));
-  const retained = new Set(next.map(item => item.text));
-  if (items.some(item => !retained.has(item.text) && (item.note || item.category !== "未分类" || item.status !== "待确认"))
-    && !confirm("修改或删除的条目将失去原有记录。取消后可点「放弃编辑」返回原清单下载。继续吗？")) return;
-  items = next.map(item => previous.get(item.text) || item);
+  if (items.length && snapshot === jd.value && el("reference").textContent === background.value) {
+    el("input").hidden = true;
+    show(page);
+    return;
+  }
+  const plan = planReview(items, next);
+  if (!plan.kept && !plan.removed) return begin(next);
+  pending = plan;
+  el("change-message").textContent = plan.message;
+  el("change").hidden = false;
+  el("reuse").hidden = !plan.kept;
+  el("change").focus();
+};
+el("restart").onclick = () => pending && begin(pending.fresh);
+el("reuse").onclick = () => pending && begin(pending.merged);
+function begin(rows) {
+  items = rows;
   snapshot = jd.value;
   el("input").hidden = true;
   el("reference").textContent = background.value;
+  updateInput();
   show(0);
-};
+}
 
 el("edit").onclick = el("own").onclick = () => {
   demo = false;
   el("review").hidden = true;
   el("cancel").hidden = !items.length;
   el("input").hidden = false;
+  updateInput();
   jd.focus();
 };
-el("cancel").onclick = () => {
+el("restore").onclick = el("cancel").onclick = () => {
   jd.value = snapshot;
   background.value = el("reference").textContent;
   updateInput();
@@ -279,9 +308,9 @@ function show(index) {
   el("range").textContent = demo ? "虚构示例 · AI 产品实习生" :
     "第 " + (start + 1) + "–" + Math.min(start + size, rows.length) + " 条，共 " + rows.length + " 条";
   el("pager").hidden = pages < 2;
-  el("page").textContent = (page + 1) + " / " + pages;
-  el("prev").disabled = page === 0;
-  el("next").disabled = page === pages - 1;
+  el("page").textContent = (index + 1) + " / " + pages;
+  el("prev").disabled = index === 0;
+  el("next").disabled = index === pages - 1;
   updateSummary();
   el("review").hidden = false;
   el("review").focus({ preventScroll:true });

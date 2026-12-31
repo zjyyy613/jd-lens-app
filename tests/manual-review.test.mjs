@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createReview, reviewHint, reviewSummary, reviewText } from "../lib/jd-lens/manual-review.ts";
+import { createReview, planReview, reviewHint, reviewSummary, reviewText } from "../lib/jd-lens/manual-review.ts";
 
 test("local prompts distinguish preferences, evidence and mixed attendance requirements", () => {
   assert.match(reviewHint("有产品实习经历优先"), /加分/);
@@ -11,9 +11,22 @@ test("local prompts distinguish preferences, evidence and mixed attendance requi
   assert.match(reviewHint("熟悉数据分析"), /数据.*结论/);
   assert.match(reviewHint("有跨部门合作经历"), /哪一步/);
   assert.equal(reviewHint("安排需求优先级"), "");
+  for (const duty of ["负责优先响应用户反馈", "负责工单处理，紧急需求优先", "用户体验优先", "优先解决客户投诉"]) {
+    assert.doesNotMatch(reviewHint(duty), /加分/);
+  }
+  assert.match(reviewHint("有数据分析经验者优先"), /加分/);
+  assert.match(reviewHint("每周能到岗五天优先"), /加分/);
+  assert.match(reviewHint("熟悉 Excel 是加分项"), /加分/);
   assert.equal(reviewHint("五险一金"), "");
   assert.match(reviewHint("实习经历不是必须"), /放宽/);
   assert.match(reviewHint("Experience preferred but not required"), /放宽/);
+});
+
+test("leading year and month alternatives survive review and export", () => {
+  const lines = ["24、25 届毕业生均可", "3、 4 月均可到岗", "3、４ 月入职", "1、2 线城市出差"];
+  const items = createReview(lines.join("\n") + "\n1、熟悉 Excel\n2) 负责社群");
+  assert.deepEqual(items.map((i) => i.text), [...lines, "熟悉 Excel", "负责社群"]);
+  for (const line of lines) assert.ok(reviewText(items).includes(line));
 });
 
 test("splitting keeps alternatives, versions and schedules intact without guessing a category", () => {
@@ -53,6 +66,21 @@ test("export prioritizes gates, preserves notes across pages and excludes ignore
   for (const item of items) item.category = "忽略";
   assert.equal(reviewSummary(items).included, 0);
   assert.doesNotMatch(reviewText(items), /核对证书|地点/);
+});
+
+test("changing jobs offers a clean checklist and only exact matches can reuse edits", () => {
+  const prior = createReview("甲公司\n每周 3 天\n用户研究\n英语");
+  prior[1].status = "满足";
+  prior[1].note = "甲公司周一到周三";
+  prior[2].category = "忽略";
+  const plan = planReview(prior, createReview("乙公司\n每周 3 天\n用户调研\n英语"));
+  assert.equal(plan.kept, 1);
+  assert.equal(plan.removed, 1);
+  assert.doesNotMatch(reviewText(plan.fresh), /甲公司|\[满足\]/);
+  assert.equal(plan.merged[1].note, prior[1].note);
+  assert.equal(plan.merged[2].category, "未分类");
+  plan.merged[1].note = "修改";
+  assert.equal(prior[1].note, "甲公司周一到周三");
 });
 
 test("long inputs preserve distinct lines through the final page", () => {

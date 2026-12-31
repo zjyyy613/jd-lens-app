@@ -66,7 +66,9 @@ test("without an API key a JD alone opens manual mode with zero calls or saves",
   assert.doesNotMatch(ui.text(), /请补充你的真实经历/);
   ui.input("jd", exampleJd);
   await ui.submit();
-  assert.equal(ui.find(n => n.type === "manual-review").props.jd, exampleJd);
+  const rows = ui.find(n => n.type === "manual-review").props.initialItems;
+  assert.equal(rows[0].text, "AI 产品实习生");
+  assert.ok(rows.some(row => row.text.includes("每周至少实习")));
   assert.equal(network.mock.callCount(), 0);
   assert.equal(saves.mock.callCount(), 0);
 });
@@ -103,4 +105,46 @@ test("saving is optional even when signed in", async (t) => {
   ui.find(n => n.type === "report");
   assert.equal(saves.mock.callCount(), 0);
   assert.match(ui.text(), /本次未保存/);
+});
+
+test("pasted mobile variants require consent before transmission, including after manual review", async (t) => {
+  const send = t.mock.method(globalThis, "fetch", async () => assert.fail("no network"));
+  const ui = workspace(t.mock.fn());
+  ui.input("jd", exampleJd);
+  for (const mobile of ["138\u00a00000\u00a00000", "138‑0000‑0000", "１３８００００００００"]) {
+    ui.input("background", "联系 " + mobile);
+    await ui.submit();
+    assert.match(ui.text(), /确认发送原文/);
+    assert.equal(send.mock.callCount(), 0);
+  }
+  await ui.click("本地核对");
+  assert.doesNotMatch(ui.text(), /确认发送原文/);
+  assert.equal(send.mock.callCount(), 0);
+});
+
+test("web checklist preserves notes on return and never silently transfers them to another job", async (t) => {
+  const original = globalThis.requestAnimationFrame;
+  globalThis.requestAnimationFrame = (callback) => callback();
+  t.after(() => {
+    if (original) globalThis.requestAnimationFrame = original;
+    else delete globalThis.requestAnimationFrame;
+  });
+  const ui = workspace(t.mock.fn(), false);
+  const review = () => ui.find(n => n.type === "manual-review").props;
+  ui.input("jd", "甲公司\n每周三天");
+  await ui.submit();
+  const items = review().initialItems;
+  const edited = [items[0], { ...items[1], note: "甲公司周一到周三", status: "满足" }];
+  review().onEdit(edited, 0);
+  ui.render();
+  await ui.submit();
+  assert.deepEqual(review().initialItems, edited);
+  review().onEdit(edited, 0);
+  ui.render();
+  ui.input("jd", "乙公司\n每周三天");
+  await ui.submit();
+  assert.match(ui.text(), /可沿用 1 条/);
+  await ui.click("全部重新核对");
+  assert.equal(review().initialItems[1].note, "");
+  assert.equal(review().initialItems[1].status, "待确认");
 });

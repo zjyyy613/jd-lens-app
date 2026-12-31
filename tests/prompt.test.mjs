@@ -33,4 +33,7 @@ test("Prompt retains transferable evidence and Nice-to-have verdict boundaries",
   assert.match(systemPrompt, /直接证据和可迁移证据都可能达到 met/);
   assert.match(systemPrompt, /不要因为 transferable 就自动判为 partial/);
   assert.match(systemPrompt, /Nice-to-have 缺失：\s*不得单独导致“暂不建议投递”/);
+  assert.match(systemPrompt, /关键理由必须关联明确未满足或仅部分满足的硬门槛或核心能力/);
+  assert.match(systemPrompt, /阻断投递的能力缺口.*不得输出“建议投递”/);
+  assert.match(systemPrompt, /jd_evidence 必须逐字摘录.*连续 JD 原文.*保留原语言、数字、符号和限定条件/);
 });

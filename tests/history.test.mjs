@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { load, componentHarness } from "./helpers.mjs";
-import { mockAnalysis } from "../lib/jd-lens/mock-analysis.ts";
-import { validateAnalysis } from "../lib/jd-lens/validate-analysis.ts";
+import { exampleJd, mockAnalysis } from "../lib/jd-lens/mock-analysis.ts";
+import { validateAnalysis, validateGeneratedAnalysis } from "../lib/jd-lens/validate-analysis.ts";
 
 const id = "11111111-1111-4111-8111-111111111111";
-const validation = { validateAnalysis };
+const validation = { validateAnalysis, validateGeneratedAnalysis };
 const row = { id, user_id: "current-user", job_title: null, company: null, verdict: "有条件投递", created_at: "2026-09-17T12:36:00Z", analysis_result: mockAnalysis, jd_text: " 原始 JD\n完整文本 ", candidate_background: " 当时背景\n完整经历 " };
 
 function database({ user = { id: "current-user" }, authError = null, data = [], error = null, reject = false } = {}) {
@@ -47,7 +47,7 @@ test("History writes use verified user identity, complete snapshots and database
   const db = database();
   const result = structuredClone(mockAnalysis);
   result.job.title = result.job.company = null;
-  const jd = "  招聘 JD 原始输入\n";
+  const jd = "  " + exampleJd + "\n";
   const background = " 背景原始输入\n";
   assert.equal(await actions(db).saveAnalysisHistory(jd, background, result), true);
   const inserts = db.calls.filter(([kind]) => kind === "insert");
@@ -60,10 +60,17 @@ test("History writes use verified user identity, complete snapshots and database
   assert.equal("id" in inserts[0][1], false);
 });
 
+test("a new snapshot must match the submitted JD, while old reports remain readable", async () => {
+  const db = database({ data: row });
+  assert.equal(await actions(db).saveAnalysisHistory("每周到岗五天，销售实习生", "背景", mockAnalysis, "current-user"), false);
+  assert.deepEqual(db.calls, []);
+  assert.deepEqual(await queries(db).getHistoryDetail(id), row);
+});
+
 test("Guests, invalid sessions and invalid results cannot INSERT; failures never retry", async () => {
   for (const settings of [{ user: null }, { authError: new Error("expired") }]) {
     const db = database(settings);
-    assert.equal(await actions(db).saveAnalysisHistory("JD", "背景", mockAnalysis), false);
+    assert.equal(await actions(db).saveAnalysisHistory(exampleJd, "背景", mockAnalysis), false);
     assert.deepEqual(db.calls, []);
   }
   const db = database();
@@ -73,7 +80,7 @@ test("Guests, invalid sessions and invalid results cannot INSERT; failures never
   assert.deepEqual(db.calls, []);
   for (const settings of [{ error: { message: "private" } }, { reject: true }]) {
     const failed = database(settings);
-    assert.equal(await actions(failed).saveAnalysisHistory("JD", "背景", mockAnalysis), false);
+    assert.equal(await actions(failed).saveAnalysisHistory(exampleJd, "背景", mockAnalysis), false);
     assert.equal(failed.calls.filter(([kind]) => kind === "insert").length, 1);
   }
 });
@@ -250,9 +257,9 @@ test("Original input disclosures are collapsed/read-only and copy exact snapshot
 
 test("An account switch cannot save a previous user's snapshot or display stale history", async () => {
   const db = database();
-  assert.equal(await actions(db).saveAnalysisHistory("JD", "背景", mockAnalysis, "other"), false);
+  assert.equal(await actions(db).saveAnalysisHistory(exampleJd, "背景", mockAnalysis, "other"), false);
   assert.deepEqual(db.calls, []);
-  assert.equal(await actions(db).saveAnalysisHistory("JD", "背景", mockAnalysis, "current-user"), true);
+  assert.equal(await actions(db).saveAnalysisHistory(exampleJd, "背景", mockAnalysis, "current-user"), true);
   const other = { ...row, user_id: "other" };
   assert.equal(await queries(database({ data: [row, other] })).getHistoryList(), null);
   assert.equal(await queries(database({ data: other })).getHistoryDetail(id), null);

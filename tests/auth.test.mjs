@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 
 test("OTP validates email, creates first account, verifies code, resets after address edit", async () => {
   const calls = [];
-  const h = componentHarness("components/auth/LoginForm.tsx", { auth: {
+  const h = componentHarness("components/auth/GuestLoginForm.tsx", { auth: {
     signInWithOtp: async (args) => { calls.push(args); return { error: null }; },
     verifyOtp: async (args) => { calls.push(args); return { data: { session: {} }, error: null }; },
   } });
@@ -31,7 +31,7 @@ test("OTP validates email, creates first account, verifies code, resets after ad
 test("OTP failure/busy states are safe and do not create a false session", async () => {
   let finish;
   let count = 0;
-  const h = componentHarness("components/auth/LoginForm.tsx", { auth: {
+  const h = componentHarness("components/auth/GuestLoginForm.tsx", { auth: {
     signInWithOtp: () => { count++; return new Promise((resolve) => { finish = resolve; }); },
   } });
   h.input("email", "a@example.org");
@@ -46,7 +46,7 @@ test("OTP failure/busy states are safe and do not create a false session", async
   assert.match(h.text(), /未能发送/);
   assert.doesNotMatch(h.text(), /sensitive|验证码已发送/);
   assert.deepEqual(h.navigation, []);
-  const invalid = componentHarness("components/auth/LoginForm.tsx", { auth: {
+  const invalid = componentHarness("components/auth/GuestLoginForm.tsx", { auth: {
     signInWithOtp: async () => ({ error: null }),
     verifyOtp: async () => ({ data: { session: null }, error: new Error("private") }),
   } });
@@ -57,9 +57,9 @@ test("OTP failure/busy states are safe and do not create a false session", async
   assert.deepEqual(invalid.navigation, []);
 });
 
-test("Google uses same-origin PKCE callback; missing config remains a usable guest page", async () => {
+test("Google uses same-origin PKCE callback and hides provider errors", async () => {
   let args;
-  const h = componentHarness("components/auth/LoginForm.tsx", { auth: {
+  const h = componentHarness("components/auth/GuestLoginForm.tsx", { auth: {
     signInWithOAuth: async (value) => { args = value; return { error: new Error("provider secret") }; },
   } });
   await h.click("使用 Google 登录");
@@ -69,13 +69,84 @@ test("Google uses same-origin PKCE callback; missing config remains a usable gue
   } });
   assert.match(h.text(), /未能启动/);
   assert.doesNotMatch(h.text(), /provider secret/);
-  const guest = componentHarness("components/auth/LoginForm.tsx", { configured: false, props: { callbackError: true } });
-  assert.match(guest.text(), /登录未完成/);
-  await guest.submit();
-  assert.match(guest.text(), /有效的邮箱/);
-  guest.input("email", "a@example.org"); await guest.submit();
-  assert.match(guest.text(), /尚未配置/);
-  assert.match(guest.text(), /返回首页/);
+});
+
+function loginPanel(status, configured = true) {
+  return componentHarness("components/auth/LoginForm.tsx", {
+    status, configured, props: { callbackError: true },
+    extraDoubles: { "./GuestLoginForm": "guest-form" },
+  });
+}
+
+function includesElement(tree, type, id) {
+  if (Array.isArray(tree)) return tree.some((node) => includesElement(node, type, id));
+  if (!tree || typeof tree !== "object") return false;
+  return (tree.type === type && (!id || tree.props.id === id)) || includesElement(tree.props.children, type, id);
+}
+
+test("A sign-in from another tab removes the OTP subtree; signing out starts a clean form", async () => {
+  const panel = loginPanel("loading");
+  assert.match(panel.text(), /正在确认/);
+  assert.equal(includesElement(panel.render(), "guest-form"), false);
+  const mountGuest = () => {
+    panel.state.status = "guest";
+    panel.render();
+    const props = panel.find((node) => node.type === "guest-form").props;
+    return componentHarness("components/auth/GuestLoginForm.tsx", {
+      props, auth: { signInWithOtp: async () => ({ error: null }) },
+    });
+  };
+  const first = mountGuest();
+  assert.match(first.text(), /登录未完成/);
+  first.input("email", "fixture@example.org");
+  await first.submit();
+  first.input("otp", "123456");
+  assert.equal(first.find((node) => node.props?.id === "otp").props.value, "123456");
+
+  panel.state.status = "authenticated";
+  assert.equal(includesElement(panel.render(), "guest-form"), false);
+  assert.match(panel.text(), /已登录/);
+  const second = mountGuest();
+  assert.equal(second.find((node) => node.props?.id === "email").props.value, "");
+  assert.doesNotMatch(second.text(), /fixture@example.org|验证码已发送/);
+  assert.equal(includesElement(second.render(), "input", "email"), true);
+  assert.equal(includesElement(second.render(), "input", "otp"), false);
+});
+
+test("Login without configuration offers local review without collecting credentials", () => {
+  const panel = loginPanel("guest", false);
+  assert.match(panel.text(), /尚未配置登录服务/);
+  assert.match(panel.text(), /本地核对/);
+  assert.equal(includesElement(panel.render(), "guest-form"), false);
+  assert.equal(panel.find((node) => node.type === "a").props.href, "/");
+});
+
+test("Workspace waits for configured identity, resets on account switch and allows direct guest use", () => {
+  let configured = true;
+  let status = "loading";
+  let userId = null;
+  const Workspace = load("components/jd-lens/Workspace.tsx", {
+    "@/components/auth/AuthProvider": { useAuthStatus: () => status, useAuthUserId: () => userId },
+    "@/lib/supabase/config": { getSupabaseConfig: () => configured ? { url: "test" } : null },
+    "./JdLensDemo": "editor",
+  }).default;
+  const render = () => Workspace({ modelAvailable: false });
+  assert.equal(includesElement(render(), "editor"), false);
+  status = "authenticated";
+  userId = "first";
+  const first = render();
+  assert.equal(first.type, "editor");
+  assert.equal(first.props.authAvailable, true);
+  userId = "second";
+  assert.notEqual(render().key, first.key);
+  status = "guest";
+  userId = null;
+  assert.equal(render().type, "editor");
+  configured = false;
+  status = "loading";
+  assert.equal(render().type, "editor");
+  assert.equal(render().props.authAvailable, false);
+  assert.equal(render().props.modelAvailable, false);
 });
 
 test("Auth subscription drives three UI states and logout returns guest without reload", async () => {

@@ -1,17 +1,18 @@
-"use client";
-
 import { useRef, useState } from "react";
 import {
-  categories, createReview, reviewHint, reviewSummary, reviewText, states, type ReviewItem,
+  categories, reviewHint, reviewSummary, reviewText, states, type ReviewItem,
 } from "@/lib/jd-lens/manual-review";
 import Icon from "./Icon";
 import styles from "./ManualReview.module.css";
 
 const pageSize = 5;
 
-export default function ManualReview({ jd, background }: { jd: string; background: string }) {
-  const [items, setItems] = useState(() => createReview(jd));
-  const [page, setPage] = useState(0);
+export default function ManualReview({ initialItems, initialPage, background, onEdit }: {
+  initialItems: ReviewItem[]; initialPage: number; background: string;
+  onEdit: (items: ReviewItem[], page: number) => void;
+}) {
+  const [items, setItems] = useState(initialItems);
+  const [page, setPage] = useState(initialPage);
   const [notice, setNotice] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const reference = useRef<HTMLElement>(null);
@@ -45,9 +46,11 @@ export default function ManualReview({ jd, background }: { jd: string; backgroun
     heading.current?.scrollIntoView({ block: "start" });
   }
 
-  return <section className={styles.review} aria-label="手动核对">
+  return <>
+    <button className="text-action" type="button" onClick={() => onEdit(items, page)}><Icon name="undo" />返回编辑</button>
+    <section className={styles.review} aria-label="手动核对">
     <h2>手动核对清单</h2>
-    <p className={styles.hint}>核对过程只在本页进行，不发送网络请求，不由 AI 判断。进度不会保存，离开前请下载清单。</p>
+    <p className={styles.hint}>本地核对不上传，不调用 AI。返回编辑会保留进度，关闭或刷新前请下载清单。</p>
     {!items.length ? <p className={styles.empty}>未找到可核对的文字。请在 JD 中补充岗位职责或任职要求。</p> :
       <div className={styles.layout}>
         <aside className={styles.reference} ref={reference} tabIndex={-1}>
@@ -113,5 +116,6 @@ export default function ManualReview({ jd, background }: { jd: string; backgroun
           }}><Icon name="up" size={16} />返回摘要与下载</button>
         </div>
       </div>}
-  </section>;
+    </section>
+  </>;
 }

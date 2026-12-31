@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { analysisClient, createAnalysisLimiter } from "../lib/jd-lens/analysis-limiter.ts";
 import { analysisSchema } from "../lib/jd-lens/analysis-schema.ts";
 import { validateAnalysis } from "../lib/jd-lens/validate-analysis.ts";
-import { mockAnalysis } from "../lib/jd-lens/mock-analysis.ts";
+import { exampleJd, mockAnalysis } from "../lib/jd-lens/mock-analysis.ts";
 
 // Resolve Next's existing alias for Node's native test runner; no test dependencies.
 registerHooks({
@@ -116,7 +116,7 @@ test("Route Handler: input boundaries, upstream request and safe failure respons
     assert.equal(fetchMock.mock.callCount(), 0);
 
     process.env.DEEPSEEK_API_KEY = "test-only-secret";
-    const boundary = { jd: ` ${"字".repeat(15000)} `, background: ` ${"字".repeat(10000)} ` };
+    const boundary = { jd: ` ${exampleJd.padEnd(15000, "字")} `, background: ` ${"字".repeat(10000)} ` };
     fetchMock.mock.mockImplementation(async (url, options) => {
       assert.equal(url, "https://api.deepseek.com/responses");
       assert.equal(options.headers.Authorization, "Bearer test-only-secret");
@@ -139,11 +139,19 @@ test("Route Handler: input boundaries, upstream request and safe failure respons
     assert.equal(success.headers.get("Cache-Control"), "no-store");
     assert.deepEqual(await success.json(), mockAnalysis);
 
+    fetchMock.mock.mockImplementation(async () => { throw new DOMException("private timeout details", "TimeoutError"); });
+    const timedOut = await POST(request({ jd: exampleJd, background: "经历" }));
+    assert.equal(timedOut.status, 504);
+    assert.deepEqual(await timedOut.json(), { error: "这次分析没有成功，请稍后重试。" });
+
+    // A perfectly shaped report for a different JD must not escape the server.
+    fetchMock.mock.mockImplementation(async () => Response.json(envelope()));
+    assert.equal((await POST(request({ jd: "销售岗，负责跟进客户。", background: "经历" }))).status, 502);
+
     const failures = [
       () => Response.json({ error: { message: "private upstream details" } }, { status: 401 }),
       () => Response.json({ error: "private upstream details" }, { status: 429 }),
       () => { throw new Error("test-only-secret private network error"); },
-      () => { throw new DOMException("private timeout details", "TimeoutError"); },
       () => new Response("not JSON"),
       () => Response.json({ ...envelope(), status: "incomplete", incomplete_details: { reason: "max_output_tokens" } }),
       () => Response.json({ ...envelope(), status: "failed" }),
@@ -155,7 +163,7 @@ test("Route Handler: input boundaries, upstream request and safe failure respons
     ];
     for (const failure of failures) {
       fetchMock.mock.mockImplementation(async () => failure());
-      const failed = await POST(request({ jd: "JD", background: "经历" }));
+      const failed = await POST(request({ jd: exampleJd, background: "经历" }));
       assert.equal(failed.status, 502);
       assert.deepEqual(await failed.json(), { error: "这次分析没有成功，请稍后重试。" });
     }
@@ -224,7 +232,7 @@ test("Route Handler refuses wrong media, cross-site, oversized and aborted reque
   preserveEnv(t, "DEEPSEEK_API_KEY");
   process.env.DEEPSEEK_API_KEY = "test-only";
   const fetchMock = t.mock.method(globalThis, "fetch", async () => Response.json(envelope()));
-  const valid = { jd: "招聘", background: "经历" };
+  const valid = { jd: exampleJd, background: "经历" };
   for (const [header, value, status] of [
     ["content-type", "text/plain", 415], ["sec-fetch-site", "cross-site", 403],
     ["content-length", "163841", 413],
@@ -260,7 +268,7 @@ test("Route Handler cancels upstream on disconnect and returns Retry-After befor
   process.env.VERCEL = "1";
   process.env.DEEPSEEK_API_KEY = "test-only";
   const make = () => {
-    const req = request({ jd: "招聘", background: "经历" });
+    const req = request({ jd: exampleJd, background: "经历" });
     req.headers.set("x-vercel-forwarded-for", "192.0.2.10");
     return req;
   };

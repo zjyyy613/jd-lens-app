@@ -1,14 +1,14 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { validateAnalysis } from "@/lib/jd-lens/validate-analysis";
+import { validateGeneratedAnalysis } from "@/lib/jd-lens/validate-analysis";
 import { revalidatePath } from "next/cache";
 
 export async function saveAnalysisHistory(jd: unknown, background: unknown, result: unknown, expectedUserId?: string): Promise<boolean> {
   // Server Functions are public endpoints: never trust identity or JSON from the browser.
   if (typeof jd !== "string" || !jd.trim() || jd.trim().length > 15000
     || typeof background !== "string" || !background.trim() || background.trim().length > 10000
-    || !validateAnalysis(result)) return false;
+    || !validateGeneratedAnalysis(result, jd)) return false;
   try {
     const supabase = await createClient();
     if (!supabase) return false;

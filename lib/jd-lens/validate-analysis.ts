@@ -91,13 +91,37 @@ export function validateAnalysis(value: unknown): value is AnalysisResult {
       .every((item) => item.related_requirement_ids.every((id) => ids.has(id)));
 }
 
+// Compare contiguous excerpts, preserving meaningful punctuation (C++, 3.5, 3-5).
+function normalizeSource(text: string) {
+  return text.replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0))
+    .replace(/。/g, ".").replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
+    .replace(/\s+/g, " ").replace(/(?<![a-zA-Z0-9]) | (?![a-zA-Z0-9])/g, "");
+}
+
+function containsExcerpt(source: string, evidence: string) {
+  const quote = normalizeSource(evidence).replace(/^["'「『]+|["'」』.,;:!?、]+$/g, "");
+  if (!/[\p{L}\p{N}]/u.test(quote)) return false;
+  for (let i = source.indexOf(quote); i !== -1; i = source.indexOf(quote, i + 1)) {
+    const end = i + quote.length;
+    // Reject truncated skill names and numbers even when the substring exists.
+    if (/^[a-zA-Z0-9]/.test(quote) && /[a-zA-Z0-9]/.test(source.charAt(i - 1))) continue;
+    if (/[a-zA-Z0-9]$/.test(quote) && /[a-zA-Z0-9+#]/.test(source.charAt(end))) continue;
+    if (/^\d/.test(quote) && /\d\./.test(source.slice(Math.max(0, i - 2), i))) continue;
+    if (/\d$/.test(quote) && /\.\d/.test(source.slice(end, end + 2))) continue;
+    return true;
+  }
+  return false;
+}
+
 // Apply cross-field checks only to new output. Saved reports keep their original contract.
-export function validateGeneratedAnalysis(value: unknown): value is AnalysisResult {
+export function validateGeneratedAnalysis(value: unknown, jd?: string): value is AnalysisResult {
   if (!validateAnalysis(value)) return false;
+  const source = jd === undefined ? undefined : normalizeSource(jd);
   const { requirements, gaps, recommendation } = value;
   const core = new Map<string, Requirement>();
   for (const item of requirements) {
     if (!item.requirement.trim() || !item.jd_evidence.trim() || !item.assessment.trim()
+      || (source !== undefined && !containsExcerpt(source, item.jd_evidence))
       || item.candidate_evidence.some((evidence) => !evidence.text.trim())
       || (item.candidate_status !== "unknown" && !item.candidate_evidence.length)) return false;
     if (item.type === "hard_gate" && (item.basis !== "explicit"
@@ -105,8 +129,15 @@ export function validateGeneratedAnalysis(value: unknown): value is AnalysisResu
     if (item.type !== "nice_to_have") core.set(item.id, item);
   }
 
+  if (recommendation.verdict === "暂不建议投递" && !recommendation.key_reasons.some((reason) =>
+    reason.related_requirement_ids.some((id) => {
+      const status = core.get(id)?.candidate_status;
+      return status === "not_met" || status === "partial";
+    }))) return false;
+
   for (const gap of gaps) {
     if (!gap.gap.trim() || !gap.assessment.trim()) return false;
+    if (recommendation.verdict === "建议投递" && gap.importance === "blocking" && gap.gap_type === "capability") return false;
     const supported = gap.related_requirement_ids.some((id) => {
       const item = core.get(id);
       if (!item) return false;

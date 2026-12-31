@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { AnalysisResult as Report } from "@/lib/jd-lens/types";
 import { validateAnalysis } from "@/lib/jd-lens/validate-analysis";
 import { redactContacts } from "@/lib/jd-lens/privacy";
+import { createReview, planReview, type ReviewItem } from "@/lib/jd-lens/manual-review";
 import AnalysisResult from "./AnalysisResult";
 import AuthControls from "@/components/auth/AuthControls";
 import { useAuthStatus, useAuthUserId } from "@/components/auth/AuthProvider";
@@ -17,8 +18,10 @@ type AnalysisState =
   | { status: "success"; result: Report; save: "saving" | "saved" | "failed" | "off" }
   | { status: "error"; message: string };
 
+type Draft = { jd: string; background: string; items: ReviewItem[]; page: number };
+
 const template = "专业与年级：\n项目或实践中我负责：\n我用过的工具和具体产出：\n每周到岗天数、可持续时间：";
-const failure = "暂时无法生成可靠的分析。输入已保留，请稍后再试。";
+const failure = "本次未获得可核对的报告。输入已保留，可以点「本地核对」继续，或稍后重试。";
 
 export default function JdLensDemo({ modelAvailable = true, authAvailable = true }: {
   modelAvailable?: boolean; authAvailable?: boolean;
@@ -32,7 +35,10 @@ export default function JdLensDemo({ modelAvailable = true, authAvailable = true
   const submitted = submission !== null;
   const [sendOriginal, setSendOriginal] = useState(false);
   const [manual, setManual] = useState(false);
-  const [confirmExit, setConfirmExit] = useState(false);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [pending, setPending] = useState<ReturnType<typeof planReview> | null>(null);
+  const unchanged = draft && draft.jd === jd && draft.background === background;
+  const changeRef = useRef<HTMLDivElement>(null);
   const manualRef = useRef<HTMLDivElement>(null);
   const [analysis, setAnalysis] = useState<AnalysisState>({ status: "idle" });
   const request = useRef<AbortController | null>(null);
@@ -47,9 +53,23 @@ export default function JdLensDemo({ modelAvailable = true, authAvailable = true
     ? "请补充你的真实经历，写一段项目或实践也可以。"
     : backgroundLength > 10000 ? "请将背景精简至 10,000 字符以内。" : "";
   const loading = analysis.status === "loading";
+  const manualLabel = unchanged ? "继续本地核对" : modelAvailable ? "本地核对" : "开始本地核对";
+  const submitLabel = !modelAvailable ? manualLabel : sendOriginal ? "确认发送原文" : "AI 分析岗位";
   const hasContacts = redactContacts(jd) !== jd || redactContacts(background) !== background;
 
   useEffect(() => () => request.current?.abort(), []);
+  useEffect(() => {
+    if (pending) changeRef.current?.focus();
+  }, [pending]);
+  useEffect(() => {
+    if (!draft) return;
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [draft]);
   useEffect(() => {
     if (manual) {
       manualRef.current?.focus({ preventScroll: true });
@@ -65,24 +85,49 @@ export default function JdLensDemo({ modelAvailable = true, authAvailable = true
 
   function edit() {
     setSendOriginal(false);
+    setPending(null);
     if (analysis.status !== "idle") setAnalysis({ status: "idle" });
+  }
+
+  function openReview(next: Draft) {
+    setSendOriginal(false);
+    setPending(null);
+    setSubmission(null);
+    setDraft(next);
+    setManual(true);
+  }
+
+  function restore() {
+    if (!draft) return;
+    if (!unchanged) edit();
+    setJd(draft.jd);
+    setBackground(draft.background);
+    openReview(draft);
   }
 
   function startManual() {
     if (request.current || manual) return;
+    setSendOriginal(false);
     setSubmission(null);
     if (jdError || backgroundLength > 10000) {
       setSubmission("manual");
       (jdError ? jdRef : backgroundRef).current?.focus();
       return;
     }
-    setManual(true);
+    if (draft && unchanged) return openReview(draft);
+    const plan = planReview(draft?.items ?? [], createReview(jd));
+    if (plan.kept || plan.removed) {
+      setPending(plan);
+      return;
+    }
+    openReview({ jd, background, items: plan.fresh, page: 0 });
   }
 
   async function analyze(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (request.current || manual) return;
     if (!modelAvailable) return startManual();
+    setPending(null);
     setSubmission("ai");
     if (jdError || missingBackground || backgroundLength > 10000) {
       (jdError ? jdRef : backgroundRef).current?.focus();
@@ -192,25 +237,30 @@ export default function JdLensDemo({ modelAvailable = true, authAvailable = true
           {loading && <button className="text-action" type="button" onClick={() => {
             request.current?.abort(); request.current = null; setAnalysis({ status: "idle" });
           }}>取消</button>}
-          {modelAvailable && !loading && <button className="manual-button" type="button" onClick={startManual}>本地核对</button>}
+          {modelAvailable && !loading && <button className="manual-button" type="button" onClick={startManual}>{manualLabel}</button>}
           <button className="primary-action" type="submit" disabled={loading}>
-            {loading ? <><span className="spinner" aria-hidden="true" />正在分析…</> : <><Icon name="search" size={22} />{!modelAvailable ? "开始本地核对" : sendOriginal ? "确认发送原文" : "AI 分析岗位"}</>}
+            {loading ? <><span className="spinner" aria-hidden="true" />正在分析…</> : <><Icon name="search" size={22} />{submitLabel}</>}
           </button>
         </div>
       </div>
+      {pending ? <div className="privacy-warning draft-choice" tabIndex={-1} ref={changeRef} role="group" aria-labelledby="change-message">
+        <p id="change-message">{pending.message}</p>
+        <button type="button" onClick={() => openReview({ jd, background, items: pending.fresh, page: 0 })}>全部重新核对</button>
+        {!!pending.kept && <button type="button" className="manual-button" onClick={() => openReview({ jd, background, items: pending.merged, page: 0 })}>沿用相同条目</button>}
+        <button type="button" className="text-action" onClick={restore}>返回原清单</button>
+      </div> : draft && !loading && <div className="draft-choice">
+        <span>核对记录仅保留在当前页，离开前请下载。</span>
+        {!unchanged && <button type="button" className="text-action" onClick={restore}>放弃编辑，返回原清单</button>}
+      </div>}
       {analysis.status === "error" && <p className="error request-error" role="alert">{analysis.message}</p>}
     </form>
-    {manual && <div className="manual-container" ref={manualRef} tabIndex={-1}>
-      {confirmExit ? <div className="privacy-warning" role="alert">
-        <p>返回后保留原始输入，清空本次核对进度。请先下载清单。</p>
-        <button className="text-action" onClick={() => setConfirmExit(false)}>继续核对</button>
-        <button onClick={() => {
-          setConfirmExit(false);
+    {manual && draft && <div className="manual-container" ref={manualRef} tabIndex={-1}>
+      <ManualReview initialItems={draft.items} initialPage={draft.page} background={missingBackground ? "" : background}
+        onEdit={(items, page) => {
+          setDraft({ ...draft, items, page });
           setManual(false);
           requestAnimationFrame(() => jdRef.current?.focus());
-        }}>确认返回</button>
-      </div> : <button className="text-action" onClick={() => setConfirmExit(true)}><Icon name="undo" />返回编辑</button>}
-      <ManualReview jd={jd} background={missingBackground ? "" : background} />
+        }} />
     </div>}
     <div role="status" className="sr-only">{loading ? "正在分析，请稍候。" : analysis.status === "success" ? "已生成分析报告。" : ""}</div>
     {analysis.status === "success" && <div className="fresh-report" ref={resultRef} tabIndex={-1} hidden={manual}>

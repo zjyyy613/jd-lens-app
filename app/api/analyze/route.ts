@@ -129,15 +129,13 @@ export async function POST(request: Request) {
     stage = "output_json";
     const result: unknown = JSON.parse(text);
     stage = "output_contract";
-    if (!validateGeneratedAnalysis(result)) throw new Error("Invalid analysis contract");
+    if (!validateGeneratedAnalysis(result, jd)) throw new Error("Invalid analysis contract");
     return json(result);
   } catch (error) {
     if (request.signal.aborted) return cancelled();
-    console.error("JD Lens analysis failed", {
-      stage,
-      timeout: error instanceof Error && error.name === "TimeoutError",
-    });
-    return json({ error: analysisFailed }, 502);
+    const timeout = error instanceof Error && error.name === "TimeoutError";
+    console.error("JD Lens analysis failed", { stage, timeout });
+    return json({ error: analysisFailed }, timeout ? 504 : 502);
   } finally {
     admission.release();
   }
