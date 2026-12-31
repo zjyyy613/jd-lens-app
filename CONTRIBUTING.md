@@ -7,8 +7,12 @@
 ## 修改代码
 
 1. 使用 Node.js 24，运行 `npm ci`。测试只用替身或虚构数据，无需模型或数据库凭据。
-2. 修改共享的 `lib/jd-lens/manual-review.ts`、`lib/jd-lens/availability.ts`、`app/decision.css` 或 `scripts/offline-template.html` 后，运行 `npm run offline`，同时提交生成的 HTML。请不要只改生成文件。
+2. 修改共享的 `lib/jd-lens/manual-review.ts`、`lib/jd-lens/availability.ts`、`app/decision.css`、`scripts/checklist.*`、`scripts/site.*` 或 `scripts/offline-template.html` 后，运行 `npm run offline`。同时提交有变化的 `offline/JD-Lens.html` 和 `docs/index.html`，请不要只改生成文件。
 3. 运行 `npm run check`。涉及 UI 时，在窄屏和桌面上走一遍空输入、正常输入、错误与导出路径。报告变化请检查原有历史仍可读取。
 4. 在 PR 里说明对求职者的影响、如何复现和验证。涉及外部服务时请明确哪些行为仅通过了模拟测试。
 
 若问题涉及敏感信息或账号数据，请勿在公开 Issue 展示细节。
+
+## 公开体验站
+
+GitHub Pages 从 `main` 的 `/docs` 发布。该目录中的文件均可公开访问，只放经审查的静态文件。体验站和单文件版共用核对逻辑，体验站不调用 AI、登录或分析接口。预览时请检查项目子路径、示例与个人草稿隔离、复制链接不含输入、填写后无网络请求以及导出的分组文本。

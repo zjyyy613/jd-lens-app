@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'sha256-SCRIPT_HASH'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#103d33">
+<meta name="description" content="拿一份招聘 JD 试试。分清硬门槛和加分项，找出项目经历里能写进简历的证据，带走一份投递前清单。免费、免登录，输入仅在浏览器内处理。">
+<title>JD Lens · 写着“经验优先”，没实习过能投吗？</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://zjyyy613.github.io/jd-lens-app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="JD Lens · 写着“经验优先”，没实习过能投吗？">
+<meta property="og:description" content="先核对投递门槛，再找出简历里最该写的那一句。免费、免登录，输入留在浏览器里。">
+<meta property="og:url" content="https://zjyyy613.github.io/jd-lens-app/">
+<meta property="og:image" content="https://zjyyy613.github.io/jd-lens-app/workspace.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+/* site-styles */
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.4 7 .95-5 5 .95 7L12 18l-6.1 3.35.95-7-5-5 7-.95Z"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5Z"/><path d="m9 11 2 2 4-4"/></symbol>
+  <symbol id="case" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V4h8v3M2 11q10 5 20 0m-10 2v3"/></symbol>
+  <symbol id="copyicon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+</svg>
+<header class="mast">
+  <div class="brand"><img src="./icon.svg" width="36" height="36" alt="">JD Lens</div>
+  <nav aria-label="项目链接">
+    <a class="offline" target="_blank" rel="noopener noreferrer" href="https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.2/JD-Lens.html"><svg aria-hidden="true"><use href="#down"/></svg>离线版</a>
+    <a class="star" href="https://github.com/zjyyy613/jd-lens-app" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#star"/></svg>Star on GitHub</a>
+  </nav>
+</header>
+<main>
+<noscript>请开启浏览器 JavaScript 后再进行核对。无需登录或提供密钥。</noscript>
+<div id="input">
+  <div class="intro">
+    <div class="pitch">
+      <h1>写着“<em>经验优先</em>”，<br>没实习过能投吗？</h1>
+      <p>先分清硬门槛和加分项，再从课程和项目经历里，找出你能写进简历的那一句。</p>
+      <div class="actions"><button class="primary" id="write">核对我的 JD <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <a href="#story">看简历写法对照</a></div>
+      <p class="trust"><svg aria-hidden="true"><use href="#shield"/></svg>免费使用 · 无需登录 · 输入不上传</p>
+    </div>
+    <aside class="trial" aria-label="切换到岗天数，体验不同选择">
+      <div class="sheet">
+        <div class="job"><svg aria-hidden="true"><use href="#case"/></svg>AI 产品实习生 <small>虚构示例</small></div>
+        <p>每周<mark>至少到岗 3 天</mark>，<br>有产品实习经历<mark>优先</mark>。</p>
+        <img class="lens" src="./lens.svg" alt="" width="156" height="136">
+      </div>
+      <div class="dial">
+        <p id="availability">没做过产品实习，每周能去几天？</p>
+        <div id="choices" role="group" aria-labelledby="availability"></div>
+        <div class="answer" role="status" aria-atomic="true"><strong id="advice"></strong><p id="reason"></p></div>
+        <button id="example">看填写好的示例 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </aside>
+  </div>
+
+  <section id="desk" aria-labelledby="desk-heading">
+    <div class="row top"><h2 id="desk-heading">核对我的 JD</h2><small>在本页手动核对，不调用 AI</small></div>
+    <div class="columns">
+      <div>
+        <div class="row"><label for="jd">招聘要求</label><small id="jd-size">0 / 15,000</small></div>
+        <textarea id="jd" rows="4" spellcheck="false" autocomplete="off" aria-describedby="jd-size message" placeholder="粘贴招聘信息，建议每行一项。&#10;例如，每周至少到岗 3 天。&#10;有用户调研经验者优先。"></textarea>
+      </div>
+      <div>
+        <div class="row"><label for="background">我的经历 <small>选填，供对照</small></label><small id="bio-size">0 / 10,000</small></div>
+        <textarea id="background" rows="4" spellcheck="false" autocomplete="off" aria-describedby="bio-size message" placeholder="想一想你亲自做过什么，交付了什么。&#10;例如，我和同学访谈了社区居民，我负责把反馈整理成需求清单。"></textarea>
+      </div>
+    </div>
+    <div class="row foot">
+      <p id="count" role="status">自动分条、去重。你来标记门槛和证据，完成后导出 TXT。</p>
+      <button id="cancel" hidden>放弃编辑</button><button class="primary" id="start">开始手动核对</button>
+    </div>
+    <p id="message" role="alert"></p>
+    <div id="change" role="group" aria-labelledby="change-message" tabindex="-1" hidden>
+      <p id="change-message"></p>
+      <div class="row"><button id="restart" class="primary">全部重新核对</button><button id="reuse">沿用相同条目</button><button id="restore">返回原清单</button></div>
+    </div>
+  </section>
+
+  <section id="story" aria-labelledby="story-heading">
+    <div><p class="note">跨专业求职 · 虚构案例</p>
+      <h2 id="story-heading">社区调研，<br>怎么写进产品简历？</h2>
+      <p>岗位要求「整理用户反馈」。回想一次真实的分工，你问过谁，整理出了什么，最后交给了谁？</p>
+    </div>
+    <div class="edits">
+      <div><small>原来的写法</small><p>参加过社区调研。</p></div>
+      <div><small>写清楚你的贡献</small><p>在社区更新项目中，与队友分工访谈居民，<mark>负责将反馈整理成需求清单</mark>，并参与团队汇报。</p></div>
+      <p>这能说明你做过需求整理。正式产品实习仍要如实填写。</p>
+      <button id="story-start">换我的经历试试 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+  </section>
+</div>
+<!-- checklist -->
+<div id="after" hidden>
+  <div><strong>这份清单帮你拿定主意了吗？</strong><p>欢迎收藏项目，或把工具分享给也在找工作的朋友。</p></div>
+  <a class="star" href="https://github.com/zjyyy613/jd-lens-app" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true"><use href="#star"/></svg>Star on GitHub</a>
+</div>
+</main>
+<footer class="end">
+  <p><b>JD Lens</b> 只在当前页面处理输入，关闭或刷新前请下载清单。</p>
+  <nav aria-label="更多"><button id="copy" aria-describedby="copied"><svg aria-hidden="true"><use href="#copyicon"/></svg>复制体验链接</button>
+    <a class="mobile-offline" target="_blank" rel="noopener noreferrer" href="https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.2/JD-Lens.html">离线版</a>
+    <a href="https://github.com/zjyyy613/jd-lens-app/issues/new/choose" rel="noopener noreferrer" target="_blank">反馈问题</a>
+    <a href="https://github.com/zjyyy613/jd-lens-app/blob/main/docs/setup.md" rel="noopener noreferrer" target="_blank">自部署 AI 版</a>
+  </nav>
+  <p id="copied" role="status"></p>
+</footer>
+<script type="module">
+/* manual-review */
+</script>
+</body>
+</html>

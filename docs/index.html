@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'sha256-xOisrnx3GpL4aruO8pmksn+E+s8TqARBpa8/TMHdF6c='; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#103d33">
+<meta name="description" content="拿一份招聘 JD 试试。分清硬门槛和加分项，找出项目经历里能写进简历的证据，带走一份投递前清单。免费、免登录，输入仅在浏览器内处理。">
+<title>JD Lens · 写着“经验优先”，没实习过能投吗？</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://zjyyy613.github.io/jd-lens-app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:title" content="JD Lens · 写着“经验优先”，没实习过能投吗？">
+<meta property="og:description" content="先核对投递门槛，再找出简历里最该写的那一句。免费、免登录，输入留在浏览器里。">
+<meta property="og:url" content="https://zjyyy613.github.io/jd-lens-app/">
+<meta property="og:image" content="https://zjyyy613.github.io/jd-lens-app/workspace.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root {
+  --pine:#103d33; --accent:#125b46; --ink:#112e27; --muted:#50665f;
+  --paper:#fffefa; --page:#f6f7ef; --rule:#cedbd1; --mint:#d1f69e; --gold:#ffda88;
+  --display:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0 auto; max-width:1224px; padding:0 48px; color:var(--ink); background:var(--page);
+  font:16px/1.7 "Segoe UI",var(--display); overflow-wrap:anywhere }
+p,h1,h2,h3 { margin:0 }
+a { text-decoration:none; color:var(--accent); font-weight:600 }
+a,button,nav,.brand,.row,.job,.actions,.pitch .trust,.end,#after { display:flex; align-items:center; gap:9px }
+a,button,select,summary { cursor:pointer; min-height:44px }
+a,button { justify-content:center }
+svg { width:20px; height:20px; flex-shrink:0; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+.symbols { position:absolute; width:0; height:0; overflow:hidden }
+button,textarea,select { font:inherit; color:inherit; border:1px solid #afc4b6; border-radius:9px; background:white; padding:10px 15px }
+textarea,select { display:block; width:100%; font-size:16px }
+textarea { resize:vertical; min-height:95px; margin-top:7px; line-height:1.7 }
+textarea::placeholder { color:#67796f }
+button { font-weight:600; font-size:15px }
+button:disabled { opacity:.5; cursor:default }
+:focus-visible { outline:3px solid #248267; outline-offset:4px }
+::selection { background:var(--mint); color:var(--pine) }
+small,.note,.end,#notice,#count,.privacy,#guide,.prompt,#change { color:var(--muted); font-size:14px }
+.mast, .row,.end,#after { justify-content:space-between; flex-wrap:wrap; gap:12px }
+.mast { display:flex; align-items:center; min-height:78px; border-bottom:1px solid var(--rule) }
+.brand { font:750 27px/1 "Segoe UI",sans-serif; letter-spacing:-1.3px; color:var(--pine); gap:10px }
+nav { gap:24px; font-size:15px }
+.star { color:var(--pine); border:1px solid #91ac9e; border-radius:9px; padding:6px 15px; line-height:1.3 }
+.star svg { width:18px; fill:var(--gold) }
+.primary { background:var(--pine); color:white; border-color:var(--pine); padding:12px 23px; font-size:16px; min-height:50px }
+.intro { display:grid; grid-template-columns:1fr 1.07fr; align-items:center; gap:6%; padding:46px 0 44px }
+h1,h2,h3,.job,.answer strong { font-family:var(--display); line-height:1.3 }
+h1 { font-size:clamp(36px,4.85vw,61px); font-weight:850; letter-spacing:-.055em; line-height:1.26 }
+em,mark { color:inherit; background:transparent; position:relative; isolation:isolate; font-style:normal; white-space:nowrap }
+em:before,mark:before { content:""; position:absolute; inset:60% -.05em 1%; background:var(--mint); z-index:-1;
+  transform:rotate(-2deg); clip-path:polygon(1% 11%,100% 0,99% 85%,0 100%) }
+.pitch>p { max-width:25em; margin-top:20px; font-size:18px; color:var(--muted); line-height:1.85 }
+.actions { margin-top:30px; gap:24px; flex-wrap:wrap }
+.actions a,#story-start,#example { text-decoration:underline; text-underline-offset:5px; text-decoration-thickness:1px }
+.actions a { font-size:15px }
+.actions svg { transform:rotate(45deg) }
+.pitch .trust { font-size:14px; gap:7px; margin-top:18px; color:#3c6155 }
+.trust svg { width:17px }
+.trial { background:var(--pine); padding:9px 9px 2px; border-radius:21px; box-shadow:0 9px 0 #dde6d6 }
+.sheet { position:relative; background:var(--paper); border-radius:14px; padding:21px 24px 24px }
+.job { font-size:16px; font-weight:700; gap:8px }
+.job small { padding-left:11px; margin-left:4px; font-weight:400; font-size:13px; border-left:1px solid #bbcdc1 }
+.sheet p { font:720 clamp(20px,2.05vw,26px)/1.58 var(--display); margin-top:11px; letter-spacing:-.03em }
+.sheet mark:before { background:var(--gold); inset:48% -.06em 2%; transform:rotate(-1deg) }
+.sheet mark+br+mark:before { background:var(--mint); transform:rotate(-3deg) }
+.lens { position:absolute; width:30%; height:auto; right:4%; top:50%; transform:translateY(-50%) }
+.dial { padding:18px 20px 8px; color:#f5f9ec; font-size:15px }
+#choices { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:11px }
+#choices button { background:transparent; border-color:#7c9d8d; padding:8px 2px; border-radius:8px }
+#choices button[aria-pressed="true"] { color:var(--pine); background:var(--mint); border-color:var(--mint) }
+.dial :focus-visible { outline-color:var(--gold) }
+.answer { padding-top:16px; border-top:1px solid #486d60; margin-top:17px }
+.answer strong { display:block; color:#dcf9af; font-size:19px; font-weight:700 }
+#reason { margin-top:6px; min-height:3.4em; color:#ecf4eb }
+#example,#copy,#story-start { border:0; background:none; padding:0; border-radius:2px; color:var(--accent); font-size:14px }
+#example { color:var(--paper); text-decoration-color:#96b7aa }
+#example svg,#story-start svg { width:17px }
+#desk,#review { background:var(--paper); border:1px solid var(--rule); border-radius:18px; scroll-margin:20px; padding:27px 30px }
+#desk h2,#review h2 { font-size:24px; letter-spacing:-.04em }
+.columns,.fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px }
+.columns { margin-top:20px }
+#desk label { font-weight:650 }
+label small { font-weight:400; margin-left:5px }
+.foot,#review footer { margin-top:18px }
+.foot p,#review footer p { flex:1 1 280px }
+#message:not(:empty) { margin-top:12px; color:#9c3828 }
+#change,.prompt,#scenario,#compare { margin-top:14px; padding:12px 16px; border-radius:8px; background:#ecf5e6; color:#264d3b }
+#change { background:#fff4d9; color:#734009 }
+#change .row { justify-content:flex-start; margin-top:10px }
+#story { margin:58px 0; padding:12px 28px; display:grid; grid-template-columns:.8fr 1fr; gap:10%; scroll-margin:52px }
+.note { font-weight:600; letter-spacing:.03em }
+#story h2 { margin:12px 0 16px; font-size:clamp(26px,3vw,40px); letter-spacing:-.045em }
+#story>div>p:not(.note) { color:var(--muted) }
+.edits>div { display:grid; grid-template-columns:105px 1fr; gap:12px; padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid var(--rule); font-size:18px }
+.edits small { line-height:2.1; font-weight:600 }
+.edits>p { font-size:15px }
+.edits mark { white-space:normal; background:linear-gradient(transparent 55%,var(--mint) 55%) }
+.edits mark:before { display:none }
+#story-start { margin-top:8px; font-size:16px }
+#review { margin:34px 0 }
+#review:focus { outline:none }
+#summary { color:var(--accent); margin:15px 0 5px; font-weight:600 }
+#review[data-example] #summary { display:none }
+#review[data-example] #entries { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px }
+#review[data-example] h3 { min-height:2.8em }
+#review[data-example] textarea { min-height:10em }
+#own { margin:15px auto 0 }
+#compare { padding-block:0 }
+#compare summary { line-height:44px; font-weight:600 }
+#reference { white-space:pre-wrap; max-height:28vh; overflow:auto; padding-bottom:14px }
+article,#pager,#review footer { border-top:1px solid var(--rule); padding-top:20px; margin-top:20px }
+article label { display:block; color:var(--muted); font-size:14px; margin-top:14px }
+article textarea,select { margin-top:5px; color:var(--ink); padding:9px }
+.fields { gap:10px }
+#after { background:#e3f3d6; margin-bottom:26px; border-radius:14px; padding:22px 28px }
+#after strong { font-size:20px }
+#after .star { background:white }
+.end { padding:18px 0 32px; border-top:1px solid var(--rule) }
+.end b { margin-right:12px; color:var(--pine) }
+.end nav { flex-wrap:wrap; gap:16px; font-size:14px }
+.end svg { width:17px }
+.mobile-offline { display:none }
+p { text-wrap:pretty }
+#copied:not(:empty) { width:100%; color:var(--accent) }
+#copied:empty { display:none }
+@media(hover:hover) {
+  .primary:hover { background:#21604d }
+  button:not(.primary):not(:disabled):hover,.star:hover { border-color:#316957; background:#edf6e8 }
+  #choices button:not([aria-pressed="true"]):hover { background:#2d5649 }
+  a:not(.star):hover,#copy:hover { text-decoration:underline; text-underline-offset:4px }
+  #example:hover,#story-start:hover,#copy:hover { background:transparent; text-decoration-thickness:2px }
+}
+@media(max-width:1040px) {
+  body { padding:0 28px }
+  .intro { gap:4%; grid-template-columns:.95fr 1.1fr }
+  .sheet { padding:18px }
+  .dial { padding-inline:13px }
+  .actions { gap:12px }
+  #story { padding:0; gap:6% }
+  #review[data-example] #entries { display:block }
+  #review[data-example] h3 { min-height:0 }
+  #review[data-example] textarea { min-height:7em }
+}
+@media(max-width:790px) {
+  body { padding:0 20px; max-width:640px }
+  .mast { min-height:68px }
+  .mast nav { gap:16px }
+  .brand { font-size:24px; gap:7px }
+  .brand img { width:32px; height:32px }
+  .mast .offline { display:none }
+  .mobile-offline { display:flex }
+  .star { font-size:14px; padding:5px 11px; gap:6px }
+  .intro { grid-template-columns:minmax(0,1fr); gap:22px; padding:30px 0 34px }
+  h1 { font-size:clamp(31px,10vw,48px) }
+  .pitch>p { font-size:16px; margin-top:12px; line-height:1.7 }
+  .actions { margin-top:16px; gap:18px }
+  .actions a { font-size:14px }
+  .primary { padding:10px 17px; min-height:46px }
+  .pitch .trust { margin-top:10px }
+  .sheet { padding:16px 17px }
+  .sheet p { font-size:clamp(17px,5.2vw,24px); margin-top:8px }
+  .lens { width:28%; right:3.5% }
+  .dial { font-size:16px; padding:15px 10px 5px }
+  .answer strong { font-size:18px }
+  #reason { min-height:0 }
+  #choices { gap:6px }
+  #choices button { font-size:14px }
+  .columns,#story { grid-template-columns:minmax(0,1fr); gap:16px }
+  #desk,#review { padding:20px 16px }
+  #desk h2,#review h2 { font-size:21px }
+  #desk .top { gap:4px }
+  #desk .primary,#review .primary { width:100% }
+  .columns .row { gap:5px }
+  .columns small { font-size:13px }
+  .foot { gap:10px }
+  #story { margin:38px 0; gap:28px }
+  #story h2 { font-size:29px }
+  .edits>div { display:block }
+  .edits small { color:var(--accent) }
+  .end { gap:4px }
+  .end nav { gap:5px 12px }
+  #after { padding:16px }
+}
+@media(max-width:370px) {
+  body { padding-inline:13px }
+  .brand { font-size:21px }
+  .mast .star { font-size:13px }
+  .actions { gap:12px }
+  .actions a { font-size:13px }
+  .primary { font-size:15px; padding-inline:13px }
+  #choices button { font-size:13px }
+  .sheet { padding:14px 12px }
+  .lens { width:25% }
+  .dial { padding-inline:6px }
+  .end nav { gap:4px 10px }
+  #desk,#review { padding:17px 12px }
+}
+</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.4 7 .95-5 5 .95 7L12 18l-6.1 3.35.95-7-5-5 7-.95Z"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+  <symbol id="shield" viewBox="0 0 24 24"><path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5Z"/><path d="m9 11 2 2 4-4"/></symbol>
+  <symbol id="case" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V4h8v3M2 11q10 5 20 0m-10 2v3"/></symbol>
+  <symbol id="copyicon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+</svg>
+<header class="mast">
+  <div class="brand"><img src="./icon.svg" width="36" height="36" alt="">JD Lens</div>
+  <nav aria-label="项目链接">
+    <a class="offline" target="_blank" rel="noopener noreferrer" href="https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.2/JD-Lens.html"><svg aria-hidden="true"><use href="#down"/></svg>离线版</a>
+    <a class="star" href="https://github.com/zjyyy613/jd-lens-app" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#star"/></svg>Star on GitHub</a>
+  </nav>
+</header>
+<main>
+<noscript>请开启浏览器 JavaScript 后再进行核对。无需登录或提供密钥。</noscript>
+<div id="input">
+  <div class="intro">
+    <div class="pitch">
+      <h1>写着“<em>经验优先</em>”，<br>没实习过能投吗？</h1>
+      <p>先分清硬门槛和加分项，再从课程和项目经历里，找出你能写进简历的那一句。</p>
+      <div class="actions"><button class="primary" id="write">核对我的 JD <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      <a href="#story">看简历写法对照</a></div>
+      <p class="trust"><svg aria-hidden="true"><use href="#shield"/></svg>免费使用 · 无需登录 · 输入不上传</p>
+    </div>
+    <aside class="trial" aria-label="切换到岗天数，体验不同选择">
+      <div class="sheet">
+        <div class="job"><svg aria-hidden="true"><use href="#case"/></svg>AI 产品实习生 <small>虚构示例</small></div>
+        <p>每周<mark>至少到岗 3 天</mark>，<br>有产品实习经历<mark>优先</mark>。</p>
+        <img class="lens" src="./lens.svg" alt="" width="156" height="136">
+      </div>
+      <div class="dial">
+        <p id="availability">没做过产品实习，每周能去几天？</p>
+        <div id="choices" role="group" aria-labelledby="availability"></div>
+        <div class="answer" role="status" aria-atomic="true"><strong id="advice"></strong><p id="reason"></p></div>
+        <button id="example">看填写好的示例 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </aside>
+  </div>
+
+  <section id="desk" aria-labelledby="desk-heading">
+    <div class="row top"><h2 id="desk-heading">核对我的 JD</h2><small>在本页手动核对，不调用 AI</small></div>
+    <div class="columns">
+      <div>
+        <div class="row"><label for="jd">招聘要求</label><small id="jd-size">0 / 15,000</small></div>
+        <textarea id="jd" rows="4" spellcheck="false" autocomplete="off" aria-describedby="jd-size message" placeholder="粘贴招聘信息，建议每行一项。&#10;例如，每周至少到岗 3 天。&#10;有用户调研经验者优先。"></textarea>
+      </div>
+      <div>
+        <div class="row"><label for="background">我的经历 <small>选填，供对照</small></label><small id="bio-size">0 / 10,000</small></div>
+        <textarea id="background" rows="4" spellcheck="false" autocomplete="off" aria-describedby="bio-size message" placeholder="想一想你亲自做过什么，交付了什么。&#10;例如，我和同学访谈了社区居民，我负责把反馈整理成需求清单。"></textarea>
+      </div>
+    </div>
+    <div class="row foot">
+      <p id="count" role="status">自动分条、去重。你来标记门槛和证据，完成后导出 TXT。</p>
+      <button id="cancel" hidden>放弃编辑</button><button class="primary" id="start">开始手动核对</button>
+    </div>
+    <p id="message" role="alert"></p>
+    <div id="change" role="group" aria-labelledby="change-message" tabindex="-1" hidden>
+      <p id="change-message"></p>
+      <div class="row"><button id="restart" class="primary">全部重新核对</button><button id="reuse">沿用相同条目</button><button id="restore">返回原清单</button></div>
+    </div>
+  </section>
+
+  <section id="story" aria-labelledby="story-heading">
+    <div><p class="note">跨专业求职 · 虚构案例</p>
+      <h2 id="story-heading">社区调研，<br>怎么写进产品简历？</h2>
+      <p>岗位要求「整理用户反馈」。回想一次真实的分工，你问过谁，整理出了什么，最后交给了谁？</p>
+    </div>
+    <div class="edits">
+      <div><small>原来的写法</small><p>参加过社区调研。</p></div>
+      <div><small>写清楚你的贡献</small><p>在社区更新项目中，与队友分工访谈居民，<mark>负责将反馈整理成需求清单</mark>，并参与团队汇报。</p></div>
+      <p>这能说明你做过需求整理。正式产品实习仍要如实填写。</p>
+      <button id="story-start">换我的经历试试 <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+    </div>
+  </section>
+</div>
+<section id="review" hidden tabindex="-1" aria-label="手动核对清单">
+  <div class="row"><h2 id="range"></h2><button id="edit">返回编辑</button></div>
+  <p id="scenario" hidden>建筑学大三，没做过正式产品实习，<b id="schedule"></b>。做过社区访谈，整理过需求清单，和团队一起汇报过。以下判断和笔记为虚构示例预填，可修改。核对自己的 JD 时由你判断，不调用 AI。</p>
+  <p id="summary" aria-live="polite"></p>
+  <p id="guide">只有明确限制资格的条件才算硬门槛。“优先”通常是加分项，信息不足时先选待确认。标题和福利可忽略。</p>
+  <details id="compare"><summary>对照我的背景与经历</summary><p id="reference" tabindex="0"></p></details>
+  <div id="entries"></div>
+  <nav class="row" id="pager" aria-label="清单分页">
+    <button id="prev">上一页</button><small id="page"></small><button id="next">下一页</button>
+  </nav>
+  <footer class="row"><p id="notice" role="status"></p><button class="primary" id="download">下载分组清单 TXT</button></footer>
+  <button id="own" hidden>核对我的 JD</button>
+</section>
+<div id="after" hidden>
+  <div><strong>这份清单帮你拿定主意了吗？</strong><p>欢迎收藏项目，或把工具分享给也在找工作的朋友。</p></div>
+  <a class="star" href="https://github.com/zjyyy613/jd-lens-app" rel="noopener noreferrer" target="_blank"><svg aria-hidden="true"><use href="#star"/></svg>Star on GitHub</a>
+</div>
+</main>
+<footer class="end">
+  <p><b>JD Lens</b> 只在当前页面处理输入，关闭或刷新前请下载清单。</p>
+  <nav aria-label="更多"><button id="copy" aria-describedby="copied"><svg aria-hidden="true"><use href="#copyicon"/></svg>复制体验链接</button>
+    <a class="mobile-offline" target="_blank" rel="noopener noreferrer" href="https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.2/JD-Lens.html">离线版</a>
+    <a href="https://github.com/zjyyy613/jd-lens-app/issues/new/choose" rel="noopener noreferrer" target="_blank">反馈问题</a>
+    <a href="https://github.com/zjyyy613/jd-lens-app/blob/main/docs/setup.md" rel="noopener noreferrer" target="_blank">自部署 AI 版</a>
+  </nav>
+  <p id="copied" role="status"></p>
+</footer>
+<script type="module">
+export const categories = ["未分类", "硬门槛", "核心能力", "加分项", "忽略"]         ;
+export const states = ["待确认", "满足", "部分满足", "未满足"]         ;
+
+// Preserve alternatives, decimals, version numbers and terms such as C++.
+export function createReview(jd        )               {
+  const lines = jd.split(/[\r\n；;。\u2028\u2029]+/u)
+    .map((line) => line.trim().replace(/^(?:[•●▪◆]|[-*]\s+|\d{1,2}(?:、(?!\s*\p{N})|\)|\.\s+))\s*/u, ""))
+    .filter((line) => /[\p{L}\p{N}]/u.test(line));
+  return Array.from(new Set(lines), (text) => ({
+    text, category: "未分类", status: "待确认", note: "",
+  }));
+}
+
+// Only carry work across changed inputs after the user picks that option.
+export function planReview(previous              , fresh              ) {
+  const edited = new Map(previous.filter((item) =>
+    item.category !== "未分类" || item.status !== "待确认" || item.note
+  ).map((item) => [item.text, item]));
+  let kept = 0;
+  const merged = fresh.map((item) => {
+    const match = edited.get(item.text);
+    if (!match) return item;
+    kept++;
+    return { ...match };
+  });
+  const removed = edited.size - kept;
+  const message = "输入已修改。" + (kept ? "可沿用 " + kept + " 条原文相同的分类、判断和笔记，请重新核实。" : "")
+    + (removed ? "有 " + removed + " 条已改写或移除的记录无法沿用。" : "")
+    + "换了岗位建议重新核对。确认后会替换原清单。";
+  return { fresh, merged, kept, removed, message };
+}
+
+// Prompts never set a category or decide whether the applicant qualifies.
+export function reviewHint(text        )         {
+  const minimum = text.match(/至少|不少于|不低于|必须|仅限|\b(?:must|required|at least)\b/i)?.[0];
+  // “优先响应” describes work order. Treat only clear hiring preferences as a hint.
+  const preference = text.match(/加分项?|\b(?:preferred|nice[- ]to[- ]have)\b/i)?.[0]
+    ?? (/(?:经验|经历|背景|相关|者|专业|学历|学位|毕业生|在校生|到岗|实习|天|日|周|月|年|技能|作品|证书|能力|熟练|同学|人选|候选人)\s*优先(?!级|顺序|响应|解决|处理|安排)|优先(?:录用|招聘|面试|考虑有)/.test(text)
+      ? "优先" : undefined);
+  const schedule = /到岗|出勤|每周|每星期|实习期/.test(text);
+  if (/(?:不|无|非)(?:是)?(?:必须|要求|需要)|不限|无需|不强制|非硬性|\bnot required\b/i.test(text)) {
+    return "这里有限制放宽的说法。先看它具体修饰哪一项，再判断其他条件。";
+  }
+  if (preference && (minimum || (schedule && /[,，、]/.test(text)))) {
+    return "同一句可能有两层条件。把最低要求和「" + preference + "」的部分分开核对，别把两者都当门槛。";
+  }
+  if (preference) return "「" + preference + "」通常是加分信号。缺这项经历时，先看岗位的必备条件是否满足。";
+  if (minimum && schedule) return "先核对「" + minimum + "」要求的时间。算上课表和通勤，每周能稳定到岗几天？";
+  if (minimum) return "核对「" + minimum + "」对应的具体要求。信息还不全时，先记下需要向招聘方确认的问题。";
+  if (/用户反馈|需求分析|用户调研|用户访谈/.test(text)) return "想想课程或项目经历。你问过谁，整理出了哪些需求，交给了谁？";
+  if (/数据分析|分析数据|数据处理/.test(text)) return "选一次真实的数据分析。你处理了什么数据，得出了什么结论，谁用到了它？";
+  if (/跨部门|团队协作|沟通协作/.test(text)) return "回想一次合作。你负责哪一步，和谁协调，最后一起交付了什么？";
+  return "";
+}
+
+export function reviewSummary(items              ) {
+  const included = items.filter((item) => item.category !== "忽略");
+  const pending = included.filter((item) => item.category === "未分类").length;
+  const unresolved = included.filter((item) => item.category === "硬门槛" && item.status !== "满足").length;
+  const needsEvidence = included.filter((item) => item.category === "核心能力"
+    && item.status !== "未满足" && !item.note.trim()).length;
+  return {
+    included: included.length, ignored: items.length - included.length,
+    pending, unresolved, needsEvidence,
+  };
+}
+
+export function reviewText(items              )         {
+  const { included, pending, unresolved, needsEvidence } = reviewSummary(items);
+  const lines = [
+    "JD Lens · 手动核对清单",
+    `保留 ${included} 条，未分类 ${pending} 条`,
+    `尚未确认满足的硬门槛 ${unresolved} 条，待补记录的核心能力 ${needsEvidence} 条`,
+  ];
+  for (const category of ["硬门槛", "核心能力", "加分项", "未分类"]) {
+    const group = items.filter((item) => item.category === category);
+    if (!group.length) continue;
+    lines.push("", category);
+    for (const item of group) {
+      lines.push(`[${item.status}] ${item.text}`);
+      if (item.note.trim()) lines.push(`  ${item.note.trim()}`);
+    }
+  }
+  return lines.join("\n");
+}
+
+export const availabilityExamples = [
+  {
+    choice: "只能去 2 天",
+    schedule: "每周只能到岗 2 天",
+    status: "未满足",
+    note: "我每周只能到岗 2 天。先问招聘方「学期内每周只能到岗两天，可以接受吗？」",
+    advice: "先问清出勤，再花时间改简历。",
+    reason: "“至少 3 天”是明确门槛。先问招聘方「学期内每周只能到岗两天，可以接受吗？」",
+  },
+  {
+    choice: "能去 3 天",
+    schedule: "每周能到岗 3 天",
+    status: "满足",
+    note: "对过课表，我每周能到岗 3 天，刚好符合最低要求。",
+    advice: "出勤达标，别被“优先”劝退。",
+    reason: "实习经历是加分项。做过社区调研的话，可以写清你如何把居民访谈整理成需求清单。",
+  },
+  {
+    choice: "课表还没定",
+    schedule: "课表还没定",
+    status: "待确认",
+    note: "等课表确定后，算上通勤，看看每周能否稳定到岗 3 天。",
+    advice: "先标为待确认，保留这个机会。",
+    reason: "还不知道能去几天，就先查课表、算通勤。把能稳定到岗的日子列出来，再决定要不要投。",
+  },
+];
+
+const el = id => document.getElementById(id);
+const jd = el("jd"), background = el("background"), size = 5;
+let items = [], page = 0, dirty = false, snapshot = "";
+let pending = null;
+const samples = availabilityExamples.map(({ status, note }) => [
+  { text:"每周至少到岗 3 天", category:"硬门槛", status, note },
+  { text:"有产品实习经历优先", category:"加分项", status:"未满足",
+    note:"我没有正式产品实习经历。这里写的是“优先”，不用因此放弃投递。" },
+  { text:"参与用户需求分析，整理用户反馈", category:"核心能力", status:"满足",
+    note:"在社区调研中访谈居民，将反馈整理成需求清单，并与团队一起汇报调研结果。" },
+]);
+let demo = false, selected = 1;
+const activeItems = () => demo ? samples[selected] : items;
+
+const choices = availabilityExamples.map(({ choice }, index) => {
+  const button = add(el("choices"), "button", choice);
+  button.onclick = () => chooseDays(index);
+  return button;
+});
+function chooseDays(index) {
+  selected = index;
+  el("schedule").textContent = availabilityExamples[index].schedule;
+  choices.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+  el("advice").textContent = availabilityExamples[index].advice;
+  el("reason").textContent = availabilityExamples[index].reason;
+}
+chooseDays(selected);
+el("write").onclick = () => {
+  jd.focus({ preventScroll:true });
+  jd.scrollIntoView({ block:"start" });
+};
+
+function updateInput() {
+  el("message").textContent = "";
+  pending = null;
+  el("change").hidden = true;
+  el("start").textContent = items.length && snapshot === jd.value && el("reference").textContent === background.value
+    ? "继续核对" : "开始手动核对";
+}
+jd.oninput = background.oninput = updateInput;
+el("example").onclick = () => {
+  demo = true;
+  el("input").hidden = true;
+  show(0);
+};
+
+el("start").onclick = () => {
+  if (jd.value.length > 15000 || background.value.length > 10000) {
+    el("message").textContent = "输入超长，请精简后重试。";
+    (jd.value.length > 15000 ? jd : background).focus();
+    return;
+  }
+  const next = createReview(jd.value);
+  if (!next.length) {
+    el("message").textContent = "请填写至少一条可核对的招聘要求。";
+    jd.focus();
+    return;
+  }
+  if (items.length && snapshot === jd.value && el("reference").textContent === background.value) {
+    el("input").hidden = true;
+    show(page);
+    return;
+  }
+  const plan = planReview(items, next);
+  if (!plan.kept && !plan.removed) return begin(next);
+  pending = plan;
+  el("change-message").textContent = plan.message;
+  el("change").hidden = false;
+  el("reuse").hidden = !plan.kept;
+  el("change").focus();
+};
+el("restart").onclick = () => pending && begin(pending.fresh);
+el("reuse").onclick = () => pending && begin(pending.merged);
+function begin(rows) {
+  items = rows;
+  snapshot = jd.value;
+  el("input").hidden = true;
+  el("reference").textContent = background.value;
+  updateInput();
+  show(0);
+}
+
+el("edit").onclick = el("own").onclick = () => {
+  demo = false;
+  el("review").hidden = true;
+  el("cancel").hidden = !items.length;
+  el("input").hidden = false;
+  updateInput();
+  jd.focus();
+};
+el("restore").onclick = el("cancel").onclick = () => {
+  jd.value = snapshot;
+  background.value = el("reference").textContent;
+  updateInput();
+  el("input").hidden = true;
+  show(page);
+};
+el("prev").onclick = () => show(page - 1);
+el("next").onclick = () => show(page + 1);
+
+function updateSummary() {
+  const s = reviewSummary(activeItems());
+  el("summary").textContent = "未分类 " + s.pending + " · 尚未确认满足的硬门槛 " + s.unresolved
+    + " · 待补记录的核心能力 " + s.needsEvidence + " · 已忽略 " + s.ignored;
+  el("download").disabled = !s.included;
+  el("notice").textContent = !s.included ? "已全部忽略，请先恢复至少一项。"
+    : demo ? "只导出示例清单和你对它的修改，不含个人草稿。" : "导出各页保留的条目和笔记，不含背景原文。";
+}
+
+function add(parent, tag, text = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+function entry(item, number) {
+  const row = add(el("entries"), "article");
+  add(row, "h3", number + ". " + item.text);
+  const hint = !demo && reviewHint(item.text);
+  const prompt = hint && add(row, "p", hint);
+  if (prompt) prompt.className = "prompt";
+  const fields = add(row, "div");
+  fields.className = "fields";
+  function choice(title, options, field) {
+    const label = add(fields, "label", title);
+    const input = add(label, "select");
+    for (const value of options) add(input, "option", value);
+    input.value = item[field];
+    input.onchange = () => {
+      item[field] = input.value;
+      dirty = true;
+      refresh();
+      updateSummary();
+    };
+    return label;
+  }
+  choice("要求分类", categories, "category");
+  const status = choice("我的情况", states, "status");
+  const notes = add(row, "label", demo && number === 3 ? "简历可以这样写" : "证据或待问事项");
+  const note = add(notes, "textarea");
+  note.spellcheck = false;
+  note.autocomplete = "off";
+  note.value = item.note;
+  note.oninput = () => {
+    item.note = note.value;
+    dirty = true;
+    updateSummary();
+  };
+  function refresh() {
+    status.hidden = notes.hidden = item.category === "忽略";
+    if (prompt) prompt.hidden = status.hidden;
+    note.placeholder = item.status === "待确认" ? "还需核实什么？向谁确认？" : "写下你做过的事、真实结果或实际限制";
+  }
+  refresh();
+}
+function show(index) {
+  if (!demo) page = index;
+  const rows = activeItems();
+  const start = index * size, pages = Math.ceil(rows.length / size);
+  el("review").toggleAttribute("data-example", demo);
+  el("scenario").hidden = el("own").hidden = !demo;
+  el("guide").hidden = demo;
+  el("compare").hidden = demo || !el("reference").textContent.trim();
+  el("own").textContent = jd.value || background.value || items.length ? "返回我的草稿" : "核对我的 JD";
+  el("edit").textContent = demo ? el("own").textContent : "返回编辑";
+  el("download").textContent = demo ? "下载示例 TXT" : "下载分组清单 TXT";
+  el("entries").replaceChildren();
+  rows.slice(start, start + size).forEach((item, offset) => entry(item, start + offset + 1));
+  el("range").textContent = demo ? "虚构示例 · AI 产品实习生" :
+    "第 " + (start + 1) + "–" + Math.min(start + size, rows.length) + " 条，共 " + rows.length + " 条";
+  el("pager").hidden = pages < 2;
+  el("page").textContent = (index + 1) + " / " + pages;
+  el("prev").disabled = index === 0;
+  el("next").disabled = index === pages - 1;
+  updateSummary();
+  el("review").hidden = false;
+  el("review").focus({ preventScroll:true });
+  el("review").scrollIntoView();
+}
+
+el("download").onclick = () => {
+  const data = new Blob(["\uFEFF", demo ? "虚构示例 · AI 产品实习生\n" : "", reviewText(activeItems())], { type:"text/plain;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(data);
+  link.download = demo ? "JD-Lens-虚构示例.txt" : "JD-Lens-手动核对清单.txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  el("notice").textContent = "已请求下载。关闭前请确认文件已保存，分享前请检查个人信息。";
+};
+window.addEventListener("beforeunload", event => {
+  if (!dirty && !jd.value && !background.value) return;
+  event.preventDefault();
+  event.returnValue = true;
+});
+
+/* global el, jd, background, createReview, activeItems, reviewSummary */
+function focusEditor() {
+  jd.focus({ preventScroll: true });
+  el("desk").scrollIntoView({ block: "start" });
+}
+el("write").onclick = el("story-start").onclick = focusEditor;
+const initialHint = el("count").textContent;
+function recount() {
+  const n = createReview(jd.value).length;
+  el("jd-size").textContent = jd.value.length.toLocaleString("en-US") + " / 15,000";
+  el("bio-size").textContent = background.value.length.toLocaleString("en-US") + " / 10,000";
+  el("count").textContent = n ? "拆分去重后共 " + n + " 条。多个条件写在同一句时，可先手动换行。" : initialHint;
+}
+jd.addEventListener("input", recount);
+background.addEventListener("input", recount);
+for (const id of ["edit", "own", "cancel", "restore"]) el(id).addEventListener("click", recount);
+el("download").addEventListener("click", () => {
+  if (reviewSummary(activeItems()).included) {
+    el("after").hidden = false;
+    el("after").scrollIntoView({ block: "nearest" });
+  }
+});
+for (const id of ["edit", "own"]) el(id).addEventListener("click", () => {
+  el("after").hidden = true;
+});
+el("copy").onclick = async () => {
+  const url = document.querySelector('link[rel="canonical"]').href;
+  try {
+    await navigator.clipboard.writeText(url);
+    el("copied").textContent = "已复制体验站链接，不包含你的输入。";
+  } catch {
+    el("copied").textContent = "请手动复制体验链接 " + url;
+  }
+};
+</script>
+</body>
+</html>
