@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCRIPT_HASH'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JD Lens · 离线核对清单</title>
+<style>
+:root { --ink:#142f29; --green:#124d41; --line:#d8e2da; --muted:#53675f }
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body { margin:0 auto; max-width:920px; padding:32px 24px 80px; background:#f6f8f4; color:var(--ink); font:16px/1.65 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; overflow-wrap:anywhere }
+header,.row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px }
+header { border-bottom:1px solid var(--line); padding-bottom:14px; color:var(--green) }
+strong { font-size:23px; letter-spacing:-1px }
+h1 { margin:28px 0 6px; font-size:clamp(26px,4vw,36px); line-height:1.3; letter-spacing:-1px }
+h2,h3,p { margin:0 }
+h2 { font-size:20px }
+h3 { font-size:17px }
+p,small { color:var(--muted); font-size:14px }
+section { background:white; border:1px solid var(--line); border-radius:14px; margin-top:24px; padding:26px }
+button,textarea,select { font:inherit; color:var(--ink); border:1px solid #abbcb3; border-radius:7px; padding:9px 12px; background:white; min-height:46px }
+button,summary { color:var(--green); font-weight:600; cursor:pointer }
+button { font-size:15px; padding-inline:18px }
+.primary { background:var(--green); color:white; border-color:var(--green) }
+button:enabled:hover { box-shadow:0 0 0 2px var(--green) }
+button:disabled { background:#eef2ef; color:#5b6a60; border-color:var(--line); cursor:default }
+:focus-visible { outline:3px solid #387457; outline-offset:3px }
+label { display:block; margin:14px 0 0; font-weight:600 }
+.row label { margin:0 }
+textarea,select { display:block; margin-top:6px; width:100%; resize:vertical; font-weight:400 }
+#jd { margin:14px 0 0 }
+#background { margin-bottom:20px }
+#message:empty { display:none }
+#message { margin-top:12px; color:#923528 }
+#summary { margin:12px 0; color:var(--green); font-weight:600 }
+details { margin-top:16px; padding:12px; background:#eef4ee; border-radius:6px }
+#reference { white-space:pre-wrap; max-height:28vh; overflow:auto }
+article,nav { border-top:1px solid var(--line); padding-top:18px; margin-top:18px }
+.fields { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+article label { color:var(--muted); font-size:14px; font-weight:500 }
+article textarea,select { font-size:16px }
+#review { scroll-margin:16px }
+footer { margin-top:16px }
+@media(max-width:560px) {
+  body { padding:18px 12px 56px }
+  section { padding:16px 12px }
+  button { padding-inline:12px }
+  .primary { width:100% }
+  .fields { gap:8px }
+}
+</style>
+</head>
+<body>
+<header><strong>JD Lens</strong><small>离线版 · 手动核对</small></header>
+<main>
+<h1>对照招聘要求，整理你的证据</h1>
+<p>只在当前页面处理，不联网、不调用 AI、不保存进度。关闭或刷新前请下载清单。</p>
+<noscript>需要启用浏览器的 JavaScript 才能拆分和核对岗位要求。</noscript>
+<section id="input">
+  <div class="row"><label for="jd">招聘 JD</label><button id="example">填入虚构示例</button></div>
+  <textarea id="jd" rows="7" spellcheck="false" autocomplete="off" placeholder="粘贴岗位职责和任职要求，建议每行一项。"></textarea>
+  <p>按换行、分号和中文句号拆分，重复条目只保留一次。混在一句的条件可先手动换行。</p>
+  <label for="background">我的背景与经历 <small>选填，仅供对照</small></label>
+  <textarea id="background" rows="4" spellcheck="false" autocomplete="off" placeholder="写下项目分工、真实产出、可到岗时间等。"></textarea>
+  <div class="row"><small>JD 最多 15,000 字符，背景最多 10,000 字符。</small><button id="cancel" hidden>放弃编辑</button><button class="primary" id="start">开始手动核对</button></div>
+  <p id="message" role="alert"></p>
+</section>
+<section id="review" hidden tabindex="-1" aria-label="手动核对清单">
+  <div class="row"><h2 id="range"></h2><button id="edit">返回编辑</button></div>
+  <p id="summary" aria-live="polite"></p>
+  <p>只有明确限制资格的条件才算硬门槛。“优先”通常是加分项，信息不足时先选待确认。标题和福利可忽略。</p>
+  <details id="compare"><summary>对照我的背景与经历</summary><p id="reference" tabindex="0"></p></details>
+  <div id="entries"></div>
+  <nav class="row" id="pager" aria-label="清单分页">
+    <button id="prev">上一页</button><small id="page"></small><button id="next">下一页</button>
+  </nav>
+  <footer class="row"><p id="notice" role="status"></p><button class="primary" id="download">下载分组清单 TXT</button></footer>
+</section>
+</main>
+<script type="module">
+/* manual-review */
+
+const el = id => document.getElementById(id);
+const jd = el("jd"), background = el("background"), size = 5;
+let items = [], page = 0, dirty = false, snapshot = "";
+
+function updateInput() {
+  el("example").disabled = Boolean(jd.value || background.value);
+  el("message").textContent = "";
+}
+jd.oninput = background.oninput = updateInput;
+updateInput();
+el("example").onclick = () => {
+  if (jd.value || background.value) return;
+  jd.value = "产品实习生（虚构示例）\n每周至少到岗 3 天\n整理用户访谈和需求清单\n协助制作产品原型\n参与数据分析\n有相关实习经历优先";
+  background.value = "虚构经历：我每周能到岗 3 天。课程项目中负责访谈和归纳需求，原型由同学制作。";
+  updateInput();
+  jd.focus();
+};
+
+el("start").onclick = () => {
+  if (jd.value.length > 15000 || background.value.length > 10000) {
+    el("message").textContent = "输入超长，请精简后重试。";
+    (jd.value.length > 15000 ? jd : background).focus();
+    return;
+  }
+  const next = createReview(jd.value);
+  if (!next.length) {
+    el("message").textContent = "请填写至少一条可核对的招聘要求。";
+    jd.focus();
+    return;
+  }
+  const previous = new Map(items.map(item => [item.text, item]));
+  const retained = new Set(next.map(item => item.text));
+  if (items.some(item => !retained.has(item.text) && (item.note || item.category !== "未分类" || item.status !== "待确认"))
+    && !confirm("修改或删除的条目将失去原有记录。取消后可点「放弃编辑」返回原清单下载。继续吗？")) return;
+  items = next.map(item => previous.get(item.text) || item);
+  snapshot = jd.value;
+  el("input").hidden = true;
+  el("compare").hidden = !background.value.trim();
+  el("reference").textContent = background.value;
+  show(0);
+};
+
+el("edit").onclick = () => {
+  el("review").hidden = true;
+  el("cancel").hidden = false;
+  el("input").hidden = false;
+  jd.focus();
+};
+el("cancel").onclick = () => {
+  jd.value = snapshot;
+  background.value = el("reference").textContent;
+  updateInput();
+  el("input").hidden = true;
+  show(page);
+};
+el("prev").onclick = () => show(page - 1);
+el("next").onclick = () => show(page + 1);
+
+function updateSummary() {
+  const s = reviewSummary(items);
+  el("summary").textContent = "未分类 " + s.pending + " · 尚未确认满足的硬门槛 " + s.unresolved
+    + " · 待补记录的核心能力 " + s.needsEvidence + " · 已忽略 " + s.ignored;
+  el("download").disabled = !s.included;
+  el("notice").textContent = s.included ? "导出各页保留的条目和笔记，不含背景原文。" : "已全部忽略，请先恢复至少一项。";
+}
+
+function add(parent, tag, text = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  parent.append(node);
+  return node;
+}
+function entry(item, number) {
+  const row = add(el("entries"), "article");
+  add(row, "h3", number + ". " + item.text);
+  const fields = add(row, "div");
+  fields.className = "fields";
+  function choice(title, options, field) {
+    const label = add(fields, "label", title);
+    const input = add(label, "select");
+    for (const value of options) add(input, "option", value);
+    input.value = item[field];
+    input.onchange = () => {
+      item[field] = input.value;
+      dirty = true;
+      refresh();
+      updateSummary();
+    };
+    return label;
+  }
+  choice("要求分类", categories, "category");
+  const status = choice("我的情况", states, "status");
+  const notes = add(row, "label", "证据或待问事项");
+  const note = add(notes, "textarea");
+  note.spellcheck = false;
+  note.autocomplete = "off";
+  note.value = item.note;
+  note.oninput = () => {
+    item.note = note.value;
+    dirty = true;
+    updateSummary();
+  };
+  function refresh() {
+    status.hidden = notes.hidden = item.category === "忽略";
+    note.placeholder = item.status === "待确认" ? "还需核实什么？向谁确认？" : "写下你做过的事、真实结果或实际限制";
+  }
+  refresh();
+}
+function show(index) {
+  page = index;
+  const start = page * size, pages = Math.ceil(items.length / size);
+  el("entries").replaceChildren();
+  items.slice(start, start + size).forEach((item, offset) => entry(item, start + offset + 1));
+  el("range").textContent = "第 " + (start + 1) + "–" + Math.min(start + size, items.length) + " 条，共 " + items.length + " 条";
+  el("pager").hidden = pages < 2;
+  el("page").textContent = (page + 1) + " / " + pages;
+  el("prev").disabled = page === 0;
+  el("next").disabled = page === pages - 1;
+  updateSummary();
+  el("review").hidden = false;
+  el("review").focus({ preventScroll:true });
+  el("review").scrollIntoView();
+}
+
+el("download").onclick = () => {
+  const data = new Blob(["\uFEFF", reviewText(items)], { type:"text/plain;charset=utf-8" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(data);
+  link.download = "JD-Lens-手动核对清单.txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  el("notice").textContent = "已请求下载。关闭前请确认文件已保存，分享前请检查个人信息。";
+};
+window.addEventListener("beforeunload", event => {
+  if (!dirty && !jd.value && !background.value) return;
+  event.preventDefault();
+  event.returnValue = true;
+});
+</script>
+</body>
+</html>

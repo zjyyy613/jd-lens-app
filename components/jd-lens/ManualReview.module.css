@@ -1,0 +1,78 @@
+.review { margin-top: 36px; overflow-wrap: anywhere; }
+.hint { margin-top: 6px; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 32%);
+  align-items: start;
+  gap: 32px;
+  margin-top: 24px;
+}
+.reference, .empty {
+  padding: 20px;
+  background: var(--sheet, white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.empty { margin-top: 16px; }
+.reference { grid-column: 2; grid-row: 1; }
+@media (min-width: 761px) and (min-height: 740px) {
+  .reference { position: sticky; top: 16px; }
+}
+.reference dl { margin: 12px 0 16px; font-size: 14px; }
+.reference dl div, .pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+.reference dd { margin: 0; color: var(--accent); font-weight: 700; }
+.review button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--accent);
+  border-radius: 7px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+.review button:disabled { background: var(--line); color: var(--muted); border-color: transparent; cursor: default; }
+.review button:enabled:hover { filter: brightness(1.18); }
+.reference button { width: 100%; }
+.reference details { margin-top: 16px; border-top: 1px solid var(--line); }
+.reference summary { cursor: pointer; padding: 13px 0 4px; color: var(--accent); font-weight: 600; }
+.reference details p { white-space: pre-wrap; font-size: 14px; max-height: min(30vh, 240px); overflow: auto; }
+.heading { scroll-margin-top: 24px; }
+.entry { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.entry h4 { font-size: 16px; line-height: 1.65; font-weight: 600; }
+.entry h4 span { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 12px; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.entry label { display: block; margin: 12px 0 0; font-size: 14px; font-weight: 500; color: var(--muted); }
+.entry select, .entry textarea {
+  display: block;
+  margin-top: 5px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid #adbbb1;
+  border-radius: 6px;
+  background: var(--sheet, white);
+  font: inherit;
+  color: var(--foreground);
+  line-height: 1.55;
+}
+.entry textarea { resize: vertical; }
+.pager { margin-top: 18px; font-size: 14px; }
+.review .back { display: none; }
+@media (max-width: 760px) {
+  .layout { display: flex; flex-direction: column; gap: 22px; align-items: stretch; }
+  .reference { padding: 16px; }
+  .review .back { display: flex; margin: 16px auto 0; background: transparent; color: var(--accent); }
+  .entry select, .entry textarea { font-size: 16px; }
+}

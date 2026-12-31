@@ -1,0 +1,38 @@
+.filters, .confirm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.filters input, .filters select {
+  min-width: 0;
+  padding: 10px 12px;
+  font: inherit;
+  background: white;
+  border: 1px solid #bbc6bc;
+  border-radius: 6px;
+}
+.filters input { flex: 1 1 14rem; }
+.filters button, .confirm button { padding: 9px 14px; }
+.count { margin: 10px 0 16px; font-size: 14px; color: var(--muted); }
+.item { position: relative; min-width: 0; }
+.item > a { padding-right: 76px; }
+.remove {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: #943f30;
+  padding: 8px 12px;
+  background: transparent;
+  border-color: transparent;
+}
+.remove:hover { background: #fff1ed; }
+.confirm {
+  background: #fff6f2;
+  padding: 16px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.confirm p { flex-basis: 100%; }
+.danger { background: #943f30; border-color: #943f30; }
+.danger:hover { background: #793224; }
