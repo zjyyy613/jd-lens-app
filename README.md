@@ -4,7 +4,7 @@
 
 把招聘 JD 和自己的经历放在一起，先查哪些条件决定你能不能投，再找出简历里值得展开的那一句。适合找第一份实习、跨专业求职和转行的人。
 
-**[下载离线版 · 浏览器打开就能用](https://github.com/zjyyy613/jd-lens-app/releases/latest/download/JD-Lens.html)**　·　[看完整分析报告](docs/example.txt)　·　[English](README.en.md)　·　[MIT](LICENSE)
+**[下载离线版 · 浏览器打开就能用](https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.1/JD-Lens.html)**　·　[看完整分析报告](docs/example.txt)　·　[English](README.en.md)　·　[MIT](LICENSE)
 
 <picture>
   <source media="(max-width: 700px)" srcset="docs/decision-small.gif">
@@ -37,7 +37,7 @@
 
 ## 换成你正在犹豫的岗位
 
-1. [下载 JD-Lens.html](https://github.com/zjyyy613/jd-lens-app/releases/latest/download/JD-Lens.html)，用浏览器打开，点「核对我的 JD」。粘贴职位描述，尽量每行一项。
+1. [下载 JD-Lens.html](https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.1/JD-Lens.html)，用浏览器打开，点「核对我的 JD」。粘贴职位描述，尽量每行一项。
 2. 工具会拆分、去重，在部分原文下给出提示。例如「每周至少 3 天，5 天优先」会提醒你分开核对最低要求和加分项。你决定每条的分类和满足情况，写下证据或待问的问题。
 3. 下载按硬门槛、核心能力和加分项分组的 TXT。先看还有哪些门槛待确认，再把能在面试里讲清楚的经历写进简历。
 

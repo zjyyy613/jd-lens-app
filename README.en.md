@@ -4,7 +4,7 @@
 
 JD Lens helps students and career changers check the dealbreakers first, then find evidence in coursework, projects and previous roles. The interface and reports are in Simplified Chinese.
 
-**[Download the offline checklist](https://github.com/zjyyy613/jd-lens-app/releases/latest/download/JD-Lens.html)** · [Read the full sample](docs/example.txt) · [简体中文](README.md) · [MIT](LICENSE)
+**[Download the offline checklist](https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.1/JD-Lens.html)** · [Read the full sample](docs/example.txt) · [简体中文](README.md) · [MIT](LICENSE)
 
 <picture>
   <source media="(max-width: 700px)" srcset="docs/decision-small.gif">
@@ -27,7 +27,7 @@ This supports one skill. The preferred internship is still marked as missing. [R
 
 ## Try your own posting
 
-1. Open [JD-Lens.html](https://github.com/zjyyy613/jd-lens-app/releases/latest/download/JD-Lens.html) in a browser. Choose a schedule and click **看填写好的示例** to see a filled checklist. No account, API key or installation required.
+1. Open [JD-Lens.html](https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.1/JD-Lens.html) in a browser. Choose a schedule and click **看填写好的示例** to see a filled checklist. No account, API key or installation required.
 2. Click **核对我的 JD**, paste the posting and choose **开始手动核对**. Local rules split and deduplicate requirements and show prompts for common phrases. Check each prompt in context. You decide the category and status.
 3. Add evidence or questions for the recruiter. Download your grouped text checklist before leaving the page. The [standalone file](offline/JD-Lens.html) runs offline and does not store progress.
 
