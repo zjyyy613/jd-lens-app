@@ -1,10 +1,10 @@
 # JD Lens · 这个岗位，值得投吗？
 
-[English](README.en.md) · [下载离线版](https://github.com/zjyyy613/jd-lens-app/raw/refs/heads/main/offline/JD-Lens.html) · [阅读完整示例](docs/example.txt) · [配置 AI 与登录](docs/setup.md) · [MIT](LICENSE)
+[English](README.en.md) · [下载离线版](https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.0/JD-Lens.html) · [阅读完整示例](docs/example.txt) · [配置 AI 与登录](docs/setup.md) · [MIT](LICENSE)
 
 **把招聘要求拆开，拿自己的真实经历逐条核对。** 适合找实习、跨专业或转方向时，判断哪些条件会卡住投递，哪些经历值得写进简历，哪些信息应该先问招聘方。
 
-最简单的用法是下载 [JD-Lens.html](offline/JD-Lens.html)，保存到电脑后用浏览器打开，点「填入虚构示例」。**不用安装、不用注册、不用 API Key，断网也能做手动核对。** 如果 GitHub 展示源码，点击文件右上角的下载按钮。
+最简单的用法是下载 [JD-Lens.html](https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.0/JD-Lens.html)，保存到电脑后用浏览器打开，点「填入虚构示例」。**不用安装、不用注册、不用 API Key，断网也能做手动核对。** 也可以先[检查这份 HTML 的源代码](offline/JD-Lens.html)。
 
 ![JD Lens 网页版。左边是 AI 产品实习生的招聘要求，右边是建筑学学生的社区访谈和个人项目经历。](docs/workspace.png)
 

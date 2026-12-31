@@ -1,6 +1,6 @@
 # JD Lens
 
-[简体中文](README.md) · [Download the offline file](https://github.com/zjyyy613/jd-lens-app/raw/refs/heads/main/offline/JD-Lens.html) · [Sample report](docs/example.txt) · [MIT](LICENSE)
+[简体中文](README.md) · [Download the offline file](https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.0/JD-Lens.html) · [Sample report](docs/example.txt) · [MIT](LICENSE)
 
 JD Lens helps internship applicants and career changers decide what to verify before applying. Compare each requirement in a job description with evidence from your projects, coursework and past roles. The interface and generated reports are currently in Simplified Chinese.
 
@@ -8,7 +8,7 @@ JD Lens helps internship applicants and career changers decide what to verify be
 
 ## Try it without an account
 
-Download [JD-Lens.html](offline/JD-Lens.html) and open it in a browser. Click **填入虚构示例** to load the fictional example, then **开始手动核对** to review each line. Choose a category and a status, add notes, and download the grouped checklist as a text file. This standalone file runs offline. It makes no model calls and does not persist your progress.
+Download [JD-Lens.html](https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.0/JD-Lens.html) and open it in a browser. Click **填入虚构示例** to load the fictional example, then **开始手动核对** to review each line. Choose a category and a status, add notes, and download the grouped checklist as a text file. This standalone file runs offline. It makes no model calls and does not persist your progress.
 
 A posting might require **three days per week** and prefer **prior product experience**. Check your actual timetable first. If you interviewed residents for an architecture project, the interview notes may support user research skills. They do not establish that you held a product internship.
 
