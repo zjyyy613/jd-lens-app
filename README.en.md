@@ -1,15 +1,12 @@
 # JD Lens · Is this job worth an evening of résumé edits?
 
-**“Prior experience preferred” can make you skip a role you could apply for. A three-day attendance requirement can cost you an evening if you catch it too late.**
+**[Try it online](https://zjyyy613.github.io/jd-lens-app/)** · [30-second demo](https://zjyyy613.github.io/jd-lens-app/press/jd-lens.mp4) · [Offline version](https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.2/JD-Lens.html) · [简体中文](README.md) · [MIT](LICENSE)
 
-JD Lens helps students and career changers check the dealbreakers first, then find evidence in coursework, projects and previous roles. The interface and reports are in Simplified Chinese.
+[![JD Lens asks whether a student with no internship experience should apply when experience is preferred. Open the interactive demo.](docs/press/cover.png)](https://zjyyy613.github.io/jd-lens-app/)
 
-**[Download the offline checklist](https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.2/JD-Lens.html)** · [Read the full sample](docs/example.txt) · [简体中文](README.md) · [MIT](LICENSE)
+**Switch from two days a week to three.** The same listing goes from “ask about the schedule first” to “find evidence for your résumé.”
 
-<picture>
-  <source media="(max-width: 700px)" srcset="docs/decision-small.gif">
-  <img alt="The offline demo changes its advice for two days, three days and an unknown timetable." src="docs/decision.gif">
-</picture>
+JD Lens helps students and career changers separate requirements from preferences and find evidence in their coursework or projects. The public checklist works entirely in the browser. No account or API key required. The interface and reports are in Simplified Chinese.
 
 ## No product internship yet. Should I apply?
 
@@ -27,7 +24,7 @@ This supports one skill. The preferred internship is still marked as missing. [R
 
 ## Try your own posting
 
-1. Open [JD-Lens.html](https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.2/JD-Lens.html) in a browser. Choose a schedule and click **看填写好的示例** to see a filled checklist. No account, API key or installation required.
+1. Open the [live checklist](https://zjyyy613.github.io/jd-lens-app/) or the [offline HTML file](https://github.com/zjyyy613/jd-lens-app/releases/download/v0.2.2/JD-Lens.html). Choose a schedule and click **看填写好的示例** to see a filled checklist. No account, API key or installation required.
 2. Click **核对我的 JD**, paste the posting and choose **开始手动核对**. Local rules split and deduplicate requirements and show prompts for common phrases. Check each prompt in context. You decide the category and status.
 3. Add evidence or questions for the recruiter. Download your grouped text checklist before leaving the page. The [standalone file](offline/JD-Lens.html) runs offline and does not store progress.
 
@@ -35,7 +32,7 @@ Use **返回编辑** to revise the posting or your background. If you have alrea
 
 The self-hosted web app can also compare the posting and your background using AI. New reviews check that quoted requirements occur in your posting. Verify the interpretation yourself. Follow the references in the report back to individual requirements and export the next steps as text or print to PDF.
 
-## Run the web app
+## Run the self-hosted web app
 
 Use Node.js 24 and npm to start the app.
 
@@ -53,3 +50,5 @@ Open [localhost:3000](http://localhost:3000) for the manual tool or [the fiction
 - **Privacy.** Remove sensitive information yourself. Local pattern checks cannot detect everything. Exported reports and notes may contain personal details. Use synthetic examples in [issues](https://github.com/zjyyy613/jd-lens-app/issues/new/choose).
 
 The app has per-instance request limits. Set up a separate budget and access controls before offering it as a public service. See [contributing](CONTRIBUTING.md) and the [MIT license](LICENSE).
+
+If this helped you decide where to apply, consider starring this repository. The [demo and posters](docs/press/README.md) use a fictional role and student.
