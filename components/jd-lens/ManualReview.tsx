@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import {
-  categories, createReview, reviewSummary, reviewText, states, type ReviewItem,
+  categories, createReview, reviewHint, reviewSummary, reviewText, states, type ReviewItem,
 } from "@/lib/jd-lens/manual-review";
 import Icon from "./Icon";
 import styles from "./ManualReview.module.css";
@@ -76,8 +76,10 @@ export default function ManualReview({ jd, background }: { jd: string; backgroun
             {items.slice(start, start + pageSize).map((item, offset) => {
               const number = start + offset;
               const ignored = item.category === "忽略";
+              const hint = !ignored && reviewHint(item.text);
               return <li key={number} className={styles.entry}>
                 <h4><span>{String(number + 1).padStart(2, "0")}</span>{item.text}</h4>
+                {hint && <p className={styles.prompt}>{hint}</p>}
                 <div className={styles.fields}>
                   <label>要求分类
                     <select value={item.category} onChange={(event) =>

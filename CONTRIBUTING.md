@@ -7,7 +7,7 @@
 ## 修改代码
 
 1. 使用 Node.js 24，运行 `npm ci`。测试只用替身或虚构数据，无需模型或数据库凭据。
-2. 判断逻辑参考 `lib/jd-lens/`，手动核对共用 `manual-review.ts`。改动手动核对逻辑或 `scripts/offline-template.html` 后运行 `npm run offline`，同时提交生成的 HTML。请不要只改生成文件。
+2. 修改共享的 `lib/jd-lens/manual-review.ts`、`lib/jd-lens/availability.ts`、`app/decision.css` 或 `scripts/offline-template.html` 后，运行 `npm run offline`，同时提交生成的 HTML。请不要只改生成文件。
 3. 运行 `npm run check`。涉及 UI 时，在窄屏和桌面上走一遍空输入、正常输入、错误与导出路径。报告变化请检查原有历史仍可读取。
 4. 在 PR 里说明对求职者的影响、如何复现和验证。涉及外部服务时请明确哪些行为仅通过了模拟测试。
 

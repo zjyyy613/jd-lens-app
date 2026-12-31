@@ -1,6 +1,20 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createReview, reviewSummary, reviewText } from "../lib/jd-lens/manual-review.ts";
+import { createReview, reviewHint, reviewSummary, reviewText } from "../lib/jd-lens/manual-review.ts";
+
+test("local prompts distinguish preferences, evidence and mixed attendance requirements", () => {
+  assert.match(reviewHint("有产品实习经历优先"), /加分/);
+  assert.match(reviewHint("每周至少到岗 3 天"), /通勤/);
+  assert.match(reviewHint("每周至少 3 天，5 天优先"), /分开/);
+  assert.match(reviewHint("每周 3 天，5 天优先"), /分开/);
+  assert.match(reviewHint("整理用户反馈"), /问过谁/);
+  assert.match(reviewHint("熟悉数据分析"), /数据.*结论/);
+  assert.match(reviewHint("有跨部门合作经历"), /哪一步/);
+  assert.equal(reviewHint("安排需求优先级"), "");
+  assert.equal(reviewHint("五险一金"), "");
+  assert.match(reviewHint("实习经历不是必须"), /放宽/);
+  assert.match(reviewHint("Experience preferred but not required"), /放宽/);
+});
 
 test("splitting keeps alternatives, versions and schedules intact without guessing a category", () => {
   const items = createReview("1. C++ 或 Python 3.11；\r\n• C++ 或 Python 3.11。每周 3 天，5 天优先; 3.5 个月\n- .NET");

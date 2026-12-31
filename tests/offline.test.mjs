@@ -30,4 +30,56 @@ test("embedded module preserves review behavior for Chinese, markup and ignored 
   rows[2].category = "忽略";
   assert.deepEqual(embedded.reviewSummary(rows), reviewSummary(rows));
   assert.equal(embedded.reviewText(rows), reviewText(rows));
+  assert.match(embedded.reviewHint("每周至少 3 天，5 天优先"), /分开核对/);
+});
+
+test("editing a sample never carries notes into an identical personal requirement", async () => {
+  // Exercise the actual click handlers with a small DOM stand-in and no browser dependency.
+  const fixture = `
+    const nodes = new Map();
+    const window = { addEventListener() {} };
+    const document = {
+      getElementById(id) {
+        if (!nodes.has(id)) nodes.set(id, this.createElement());
+        return nodes.get(id);
+      },
+      createElement() {
+        return { value:"", textContent:"", append() {}, replaceChildren() {},
+          focus() {}, scrollIntoView() {}, toggleAttribute() {}, setAttribute() {} };
+      }
+    };
+  `;
+  const source = fixture + script + "\nexport { el, activeItems, choices };";
+  const { el, activeItems, choices } = await import("data:text/javascript;charset=utf-8," + encodeURIComponent(source));
+  el("example").onclick();
+  assert.deepEqual(activeItems().map(({ category, status }) => [category, status]), [
+    ["硬门槛", "满足"], ["加分项", "未满足"], ["核心能力", "满足"],
+  ]);
+  assert.match(activeItems()[2].note, /访谈.*需求清单.*汇报/);
+  const title = activeItems()[0].text;
+  activeItems()[0].note = "示例修改";
+  el("own").onclick();
+  for (const [index, status, words] of [[0, "未满足", /只能到岗 2 天/], [2, "待确认", /课表/]]) {
+    choices[index].onclick();
+    el("example").onclick();
+    assert.equal(activeItems()[0].status, status);
+    assert.match(el("schedule").textContent, words);
+    assert.match(activeItems()[0].note, words);
+    el("own").onclick();
+  }
+  choices[1].onclick();
+  assert.equal(el("jd").value, "");
+  el("jd").value = title;
+  el("background").value = "个人经历";
+  el("start").onclick();
+  assert.deepEqual(activeItems(), createReview(title));
+  activeItems()[0].note = "我的笔记";
+  el("edit").onclick();
+  el("example").onclick();
+  assert.equal(activeItems()[0].note, "示例修改");
+  el("edit").onclick();
+  assert.equal(el("jd").value, title);
+  assert.equal(el("background").value, "个人经历");
+  el("cancel").onclick();
+  assert.equal(activeItems()[0].note, "我的笔记");
 });

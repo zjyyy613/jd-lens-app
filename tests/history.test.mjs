@@ -87,6 +87,7 @@ function demo(status, saveAnalysisHistory) {
     "@/lib/jd-lens/privacy": { redactContacts: (value) => value },
     "./Icon": "icon",
     "./ManualReview": "manual-review",
+    "./DecisionPreview": "preview",
     "./AnalysisResult": "analysis-result",
   } });
 }

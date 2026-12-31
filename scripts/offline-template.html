@@ -9,16 +9,31 @@
 :root { --ink:#142f29; --green:#124d41; --line:#d8e2da; --muted:#53675f }
 * { box-sizing:border-box }
 [hidden] { display:none !important }
-body { margin:0 auto; max-width:920px; padding:32px 24px 80px; background:#f6f8f4; color:var(--ink); font:16px/1.65 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; overflow-wrap:anywhere }
+body { margin:0 auto; max-width:1108px; padding:24px 24px 56px; background:#f6f8f4; color:var(--ink); font:16px/1.65 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; overflow-wrap:anywhere }
 header,.row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px }
 header { border-bottom:1px solid var(--line); padding-bottom:14px; color:var(--green) }
 strong { font-size:23px; letter-spacing:-1px }
-h1 { margin:28px 0 6px; font-size:clamp(26px,4vw,36px); line-height:1.3; letter-spacing:-1px }
+h1 { margin:0 0 12px; font-size:clamp(28px,4.7vw,42px); line-height:1.25; letter-spacing:-1px }
+h1 em { font-style:normal; color:var(--green); background:linear-gradient(transparent 70%,#cce6c9 70%) }
 h2,h3,p { margin:0 }
 h2 { font-size:20px }
 h3 { font-size:17px }
 p,small { color:var(--muted); font-size:14px }
-section { background:white; border:1px solid var(--line); border-radius:14px; margin-top:24px; padding:26px }
+section { background:white; border:1px solid var(--line); border-radius:14px; padding:26px }
+.intro { display:grid; grid-template-columns:.98fr 1.08fr; gap:32px; align-items:center; margin:24px 0 }
+.intro > div > p { font-size:16px; max-width:26em }
+.intro .row { margin-top:18px; justify-content:flex-start }
+#write { font-size:14px; padding:5px; border:none; text-decoration:underline; background:transparent; text-underline-offset:4px }
+.decision-preview p { color:inherit }
+.decision-preview strong { letter-spacing:normal }
+#jd { scroll-margin-top:80px }
+#scenario { margin-top:12px; background:#eef4ee; border-radius:8px; padding:12px; color:var(--ink) }
+#review[data-example] #summary { display:none }
+#review[data-example] #entries { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px }
+#review[data-example] h3 { min-height:3.3em }
+#review[data-example] textarea { min-height:10em }
+#own { display:block; margin:20px auto 0 }
+.privacy { text-align:center; margin:16px 0 }
 button,textarea,select { font:inherit; color:var(--ink); border:1px solid #abbcb3; border-radius:7px; padding:9px 12px; background:white; min-height:46px }
 button,summary { color:var(--green); font-weight:600; cursor:pointer }
 button { font-size:15px; padding-inline:18px }
@@ -31,52 +46,83 @@ label { display:block; margin:14px 0 0; font-weight:600 }
 textarea,select { display:block; margin-top:6px; width:100%; resize:vertical; font-weight:400 }
 #jd { margin:14px 0 0 }
 #background { margin-bottom:20px }
+#background,#jd { min-height:96px }
 #message:empty { display:none }
 #message { margin-top:12px; color:#923528 }
 #summary { margin:12px 0; color:var(--green); font-weight:600 }
 details { margin-top:16px; padding:12px; background:#eef4ee; border-radius:6px }
 #reference { white-space:pre-wrap; max-height:28vh; overflow:auto }
 article,nav { border-top:1px solid var(--line); padding-top:18px; margin-top:18px }
-.fields { display:grid; grid-template-columns:1fr 1fr; gap:12px }
+.fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
 article label { color:var(--muted); font-size:14px; font-weight:500 }
+.prompt { margin-top:8px; padding:8px 12px; border-left:3px solid #86b796; color:var(--green); background:#eef5ec }
 article textarea,select { font-size:16px }
-#review { scroll-margin:16px }
+#review { margin-top:20px; scroll-margin:16px }
 footer { margin-top:16px }
+@media(max-width:840px) {
+  #review[data-example] #entries { display:block }
+  #review[data-example] h3 { min-height:0 }
+  #review[data-example] textarea { min-height:7em }
+}
+@media(max-width:720px) {
+  .intro { display:block; margin:20px 0 }
+  .decision-preview { margin-top:18px }
+  .intro .row { gap:8px; margin-top:12px }
+  .intro .row small { display:block }
+}
 @media(max-width:560px) {
   body { padding:18px 12px 56px }
   section { padding:16px 12px }
   button { padding-inline:12px }
-  .primary { width:100% }
+  section .primary { width:100% }
   .fields { gap:8px }
 }
+/* decision-preview */
 </style>
 </head>
 <body>
-<header><strong>JD Lens</strong><small>离线版 · 手动核对</small></header>
+<header><strong>JD Lens</strong><small>离线版 · 免安装 · 不上传</small></header>
 <main>
-<h1>对照招聘要求，整理你的证据</h1>
-<p>只在当前页面处理，不联网、不调用 AI、不保存进度。关闭或刷新前请下载清单。</p>
 <noscript>需要启用浏览器的 JavaScript 才能拆分和核对岗位要求。</noscript>
-<section id="input">
-  <div class="row"><label for="jd">招聘 JD</label><button id="example">填入虚构示例</button></div>
-  <textarea id="jd" rows="7" spellcheck="false" autocomplete="off" placeholder="粘贴岗位职责和任职要求，建议每行一项。"></textarea>
+<div id="input">
+  <div class="intro">
+    <div>
+      <h1>写着<em>“经验优先”</em>，<br>没实习过也能投吗？</h1>
+      <p>先分清硬门槛和加分项，再从亲手做过的事里，找出能写进简历的证据。</p>
+      <div class="row"><button class="primary" id="example">看填写好的示例</button><button id="write">核对我的 JD</button></div>
+    </div>
+    <aside class="decision-preview">
+      <div class="preview-caption">AI 产品实习生<span>虚构示例</span></div>
+      <p class="job-excerpt">每周<mark>至少到岗 3 天</mark>，有产品实习经历<mark>优先</mark>。</p>
+      <p id="availability">假设你没有产品实习经历，每周能到岗几天？</p>
+      <div id="choices" class="availability-options" role="group" aria-labelledby="availability"></div>
+      <div role="status" aria-atomic="true" class="decision-outcome"><strong id="advice"></strong><p id="reason"></p></div>
+    </aside>
+  </div>
+  <section>
+  <div class="row"><label for="jd">核对我的 JD</label><small>手动判断，不调用 AI</small></div>
+  <textarea id="jd" rows="4" spellcheck="false" autocomplete="off" placeholder="粘贴岗位职责和任职要求，建议每行一项。"></textarea>
   <p>按换行、分号和中文句号拆分，重复条目只保留一次。混在一句的条件可先手动换行。</p>
   <label for="background">我的背景与经历 <small>选填，仅供对照</small></label>
-  <textarea id="background" rows="4" spellcheck="false" autocomplete="off" placeholder="写下项目分工、真实产出、可到岗时间等。"></textarea>
+  <textarea id="background" rows="3" spellcheck="false" autocomplete="off" placeholder="写下项目分工、真实产出、可到岗时间等。"></textarea>
   <div class="row"><small>JD 最多 15,000 字符，背景最多 10,000 字符。</small><button id="cancel" hidden>放弃编辑</button><button class="primary" id="start">开始手动核对</button></div>
   <p id="message" role="alert"></p>
-</section>
+  </section>
+</div>
 <section id="review" hidden tabindex="-1" aria-label="手动核对清单">
   <div class="row"><h2 id="range"></h2><button id="edit">返回编辑</button></div>
+  <p id="scenario" hidden>建筑学大三，没做过正式产品实习，<b id="schedule"></b>。做过社区访谈，整理过需求清单，和团队一起汇报过。以下判断和笔记为虚构示例预填，可修改。核对自己的 JD 时由你判断，不调用 AI。</p>
   <p id="summary" aria-live="polite"></p>
-  <p>只有明确限制资格的条件才算硬门槛。“优先”通常是加分项，信息不足时先选待确认。标题和福利可忽略。</p>
+  <p id="guide">只有明确限制资格的条件才算硬门槛。“优先”通常是加分项，信息不足时先选待确认。标题和福利可忽略。</p>
   <details id="compare"><summary>对照我的背景与经历</summary><p id="reference" tabindex="0"></p></details>
   <div id="entries"></div>
   <nav class="row" id="pager" aria-label="清单分页">
     <button id="prev">上一页</button><small id="page"></small><button id="next">下一页</button>
   </nav>
   <footer class="row"><p id="notice" role="status"></p><button class="primary" id="download">下载分组清单 TXT</button></footer>
+  <button id="own" hidden>核对我的 JD</button>
 </section>
+<p class="privacy">仅在本页处理，不联网、不保存进度。关闭或刷新前请下载清单。</p>
 </main>
 <script type="module">
 /* manual-review */
@@ -84,19 +130,42 @@ footer { margin-top:16px }
 const el = id => document.getElementById(id);
 const jd = el("jd"), background = el("background"), size = 5;
 let items = [], page = 0, dirty = false, snapshot = "";
+const samples = availabilityExamples.map(({ status, note }) => [
+  { text:"每周至少到岗 3 天", category:"硬门槛", status, note },
+  { text:"有产品实习经历优先", category:"加分项", status:"未满足",
+    note:"我没有正式产品实习经历。这里写的是“优先”，不用因此放弃投递。" },
+  { text:"参与用户需求分析，整理用户反馈", category:"核心能力", status:"满足",
+    note:"在社区调研中访谈居民，将反馈整理成需求清单，并与团队一起汇报调研结果。" },
+]);
+let demo = false, selected = 1;
+const activeItems = () => demo ? samples[selected] : items;
+
+const choices = availabilityExamples.map(({ choice }, index) => {
+  const button = add(el("choices"), "button", choice);
+  button.onclick = () => chooseDays(index);
+  return button;
+});
+function chooseDays(index) {
+  selected = index;
+  el("schedule").textContent = availabilityExamples[index].schedule;
+  choices.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+  el("advice").textContent = availabilityExamples[index].advice;
+  el("reason").textContent = availabilityExamples[index].reason;
+}
+chooseDays(selected);
+el("write").onclick = () => {
+  jd.focus({ preventScroll:true });
+  jd.scrollIntoView({ block:"start" });
+};
 
 function updateInput() {
-  el("example").disabled = Boolean(jd.value || background.value);
   el("message").textContent = "";
 }
 jd.oninput = background.oninput = updateInput;
-updateInput();
 el("example").onclick = () => {
-  if (jd.value || background.value) return;
-  jd.value = "产品实习生（虚构示例）\n每周至少到岗 3 天\n整理用户访谈和需求清单\n协助制作产品原型\n参与数据分析\n有相关实习经历优先";
-  background.value = "虚构经历：我每周能到岗 3 天。课程项目中负责访谈和归纳需求，原型由同学制作。";
-  updateInput();
-  jd.focus();
+  demo = true;
+  el("input").hidden = true;
+  show(0);
 };
 
 el("start").onclick = () => {
@@ -118,14 +187,14 @@ el("start").onclick = () => {
   items = next.map(item => previous.get(item.text) || item);
   snapshot = jd.value;
   el("input").hidden = true;
-  el("compare").hidden = !background.value.trim();
   el("reference").textContent = background.value;
   show(0);
 };
 
-el("edit").onclick = () => {
+el("edit").onclick = el("own").onclick = () => {
+  demo = false;
   el("review").hidden = true;
-  el("cancel").hidden = false;
+  el("cancel").hidden = !items.length;
   el("input").hidden = false;
   jd.focus();
 };
@@ -140,11 +209,12 @@ el("prev").onclick = () => show(page - 1);
 el("next").onclick = () => show(page + 1);
 
 function updateSummary() {
-  const s = reviewSummary(items);
+  const s = reviewSummary(activeItems());
   el("summary").textContent = "未分类 " + s.pending + " · 尚未确认满足的硬门槛 " + s.unresolved
     + " · 待补记录的核心能力 " + s.needsEvidence + " · 已忽略 " + s.ignored;
   el("download").disabled = !s.included;
-  el("notice").textContent = s.included ? "导出各页保留的条目和笔记，不含背景原文。" : "已全部忽略，请先恢复至少一项。";
+  el("notice").textContent = !s.included ? "已全部忽略，请先恢复至少一项。"
+    : demo ? "只导出示例清单和你对它的修改，不含个人草稿。" : "导出各页保留的条目和笔记，不含背景原文。";
 }
 
 function add(parent, tag, text = "") {
@@ -156,6 +226,9 @@ function add(parent, tag, text = "") {
 function entry(item, number) {
   const row = add(el("entries"), "article");
   add(row, "h3", number + ". " + item.text);
+  const hint = !demo && reviewHint(item.text);
+  const prompt = hint && add(row, "p", hint);
+  if (prompt) prompt.className = "prompt";
   const fields = add(row, "div");
   fields.className = "fields";
   function choice(title, options, field) {
@@ -173,7 +246,7 @@ function entry(item, number) {
   }
   choice("要求分类", categories, "category");
   const status = choice("我的情况", states, "status");
-  const notes = add(row, "label", "证据或待问事项");
+  const notes = add(row, "label", demo && number === 3 ? "简历可以这样写" : "证据或待问事项");
   const note = add(notes, "textarea");
   note.spellcheck = false;
   note.autocomplete = "off";
@@ -185,16 +258,26 @@ function entry(item, number) {
   };
   function refresh() {
     status.hidden = notes.hidden = item.category === "忽略";
+    if (prompt) prompt.hidden = status.hidden;
     note.placeholder = item.status === "待确认" ? "还需核实什么？向谁确认？" : "写下你做过的事、真实结果或实际限制";
   }
   refresh();
 }
 function show(index) {
-  page = index;
-  const start = page * size, pages = Math.ceil(items.length / size);
+  if (!demo) page = index;
+  const rows = activeItems();
+  const start = index * size, pages = Math.ceil(rows.length / size);
+  el("review").toggleAttribute("data-example", demo);
+  el("scenario").hidden = el("own").hidden = !demo;
+  el("guide").hidden = demo;
+  el("compare").hidden = demo || !el("reference").textContent.trim();
+  el("own").textContent = jd.value || background.value || items.length ? "返回我的草稿" : "核对我的 JD";
+  el("edit").textContent = demo ? el("own").textContent : "返回编辑";
+  el("download").textContent = demo ? "下载示例 TXT" : "下载分组清单 TXT";
   el("entries").replaceChildren();
-  items.slice(start, start + size).forEach((item, offset) => entry(item, start + offset + 1));
-  el("range").textContent = "第 " + (start + 1) + "–" + Math.min(start + size, items.length) + " 条，共 " + items.length + " 条";
+  rows.slice(start, start + size).forEach((item, offset) => entry(item, start + offset + 1));
+  el("range").textContent = demo ? "虚构示例 · AI 产品实习生" :
+    "第 " + (start + 1) + "–" + Math.min(start + size, rows.length) + " 条，共 " + rows.length + " 条";
   el("pager").hidden = pages < 2;
   el("page").textContent = (page + 1) + " / " + pages;
   el("prev").disabled = page === 0;
@@ -206,10 +289,10 @@ function show(index) {
 }
 
 el("download").onclick = () => {
-  const data = new Blob(["\uFEFF", reviewText(items)], { type:"text/plain;charset=utf-8" });
+  const data = new Blob(["\uFEFF", demo ? "虚构示例 · AI 产品实习生\n" : "", reviewText(activeItems())], { type:"text/plain;charset=utf-8" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(data);
-  link.download = "JD-Lens-手动核对清单.txt";
+  link.download = demo ? "JD-Lens-虚构示例.txt" : "JD-Lens-手动核对清单.txt";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   el("notice").textContent = "已请求下载。关闭前请确认文件已保存，分享前请检查个人信息。";

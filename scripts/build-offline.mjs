@@ -6,11 +6,13 @@ function read(path) {
   return readFileSync(new URL(path, import.meta.url), "utf8").replace(/\r\n?/g, "\n");
 }
 
-const source = stripTypeScriptTypes(read("../lib/jd-lens/manual-review.ts"))
+const source = stripTypeScriptTypes(read("../lib/jd-lens/manual-review.ts") + "\n" + read("../lib/jd-lens/availability.ts"))
   .replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
 if (/<\/script/i.test(source)) throw new Error("Unexpected script delimiter in shared code");
 
-const html = read("offline-template.html").replace("/* manual-review */", () => source);
+const html = read("offline-template.html")
+  .replace("/* decision-preview */", () => read("../app/decision.css").trim())
+  .replace("/* manual-review */", () => source);
 const script = html.match(/<script type="module">([\s\S]+?)<\/script>/)[1];
 const digest = createHash("sha256").update(script).digest("base64");
 const page = html.replace("SCRIPT_HASH", digest);

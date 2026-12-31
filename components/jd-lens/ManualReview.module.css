@@ -51,6 +51,7 @@
 .heading { scroll-margin-top: 24px; }
 .entry { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
 .entry h4 { font-size: 16px; line-height: 1.65; font-weight: 600; }
+.prompt { margin-top: 8px; padding: 8px 12px; border-left: 3px solid #86b796; font-size: 14px; line-height: 1.6; color: var(--accent); background: #eef5ec; }
 .entry h4 span { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 12px; }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .entry label { display: block; margin: 12px 0 0; font-size: 14px; font-weight: 500; color: var(--muted); }

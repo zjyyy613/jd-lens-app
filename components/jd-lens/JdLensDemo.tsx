@@ -10,6 +10,7 @@ import { useAuthStatus, useAuthUserId } from "@/components/auth/AuthProvider";
 import { saveAnalysisHistory } from "@/lib/history/actions";
 import Icon from "./Icon";
 import ManualReview from "./ManualReview";
+import DecisionPreview from "./DecisionPreview";
 
 type AnalysisState =
   | { status: "idle" | "loading" }
@@ -135,13 +136,10 @@ export default function JdLensDemo({ modelAvailable = true, authAvailable = true
         {authAvailable && <AuthControls />}
       </nav>
     </header>
-    <div className="workspace-intro">
-      <div>
-        <h1>这个岗位，值得投吗？</h1>
-        <p>把招聘要求和你的经历放在一起，看看哪些已有证据，哪些还要确认。</p>
-      </div>
-      <div className="lens-art" aria-hidden="true" />
-    </div>
+    {manual ? <h1 className="sr-only">本地核对</h1> : <DecisionPreview onStart={() => {
+      jdRef.current?.focus({ preventScroll: true });
+      jdRef.current?.form?.scrollIntoView({ block: "start" });
+    }} />}
     <form className="workbench" onSubmit={analyze} noValidate aria-busy={loading} hidden={manual}>
       <div className="editors">
         <div className="editor">
@@ -150,7 +148,7 @@ export default function JdLensDemo({ modelAvailable = true, authAvailable = true
             <span id="jd-count" className={jdLength > 15000 ? "over" : ""}>{jdLength.toLocaleString("en-US")} / 15,000</span>
           </div>
           <textarea id="jd" ref={jdRef} value={jd} autoComplete="off" spellCheck={false} readOnly={loading} onChange={(event) => { setJd(event.target.value); edit(); }}
-            placeholder={"粘贴岗位描述，尽量保留原文。\n包括职责、任职要求、到岗时间和加分条件。"}
+            placeholder={"粘贴想投的岗位，保留“至少”“必须”“优先”这些原话。\n本地核对时，建议每行一条要求。"}
             aria-invalid={submitted && !!jdError} aria-describedby={submitted && jdError ? "jd-count jd-error" : "jd-count"} />
           {submitted && jdError && <p id="jd-error" className="error" role="alert">{jdError}</p>}
         </div>
@@ -160,7 +158,7 @@ export default function JdLensDemo({ modelAvailable = true, authAvailable = true
             <span id="background-count" className={backgroundLength > 10000 ? "over" : ""}>{backgroundLength.toLocaleString("en-US")} / 10,000</span>
           </div>
           <textarea id="background" ref={backgroundRef} value={background} autoComplete="off" spellCheck={false} readOnly={loading} onChange={(event) => { setBackground(event.target.value); edit(); }}
-            placeholder={"从一件做过的事说起，无需正式简历。\n例如，建筑学大三，负责社区访谈和反馈整理。每周可到岗 3 天，持续 4 个月。"}
+            placeholder={"没有实习也可以写项目。比如，和同学一起访谈社区居民，我负责把反馈整理成需求清单。每周能到岗 3 天。"}
             aria-invalid={submitted && !!backgroundError} aria-describedby={submitted && backgroundError ? "background-count background-error" : "background-count"} />
           {!background && <button type="button" className="text-action insert-template" disabled={loading} onClick={() => {
             setBackground(template);
@@ -182,8 +180,8 @@ export default function JdLensDemo({ modelAvailable = true, authAvailable = true
           <Icon name="shield" />
           <div>
             {modelAvailable ? <p>本地核对不上传。AI 分析会将两段文字发送至 DeepSeek。</p>
-              : <><p>本地核对只需 JD，内容留在当前页面。</p>
-                <p>此站点未启用 AI 分析，可先浏览<a href="/example" target="_blank" rel="noopener noreferrer">示例报告</a>。</p></>}
+              : <><p>只填 JD 就能逐条核对，标出门槛、证据和待问事项，下载清单。</p>
+                <p>内容留在本页。此站点未启用 AI，可查看<a href="/example" target="_blank" rel="noopener noreferrer">完整报告示例</a>。</p></>}
             {modelAvailable && (authStatus === "authenticated" ? <label className="save-choice">
               <input type="checkbox" checked={save} disabled={loading} onChange={(event) => setSave(event.target.checked)} />
               将本次输入和报告保存到我的历史记录

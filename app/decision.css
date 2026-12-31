@@ -1,0 +1,34 @@
+.decision-preview {
+  min-width: 0;
+  background: #113f35;
+  color: #fbfff8;
+  padding: 23px 27px;
+  border-radius: 16px;
+}
+.preview-caption { display: flex; align-items: center; justify-content: space-between; color: #d1e4d9; font-size: 14px; }
+.preview-caption span { font-size: 13px; }
+.job-excerpt { font-size: clamp(16px, 1.58vw, 19px); font-weight: 600; line-height: 1.7; margin: 6px 0 17px; }
+.job-excerpt mark { background: transparent; color: #ffe0a0; border-bottom: 2px solid currentColor; }
+.job-excerpt mark + mark { color: #caef9e; }
+#availability { font-size: 14px; color: #e5f1e9; }
+.availability-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 7px 0 15px; }
+.availability-options button { font-size: 14px; font-weight: 600; padding: 6px 2px; min-height: 40px; border: 1px solid #6d968a; color: white; background: transparent; border-radius: 7px; }
+.availability-options button:hover { background: #2b594e; }
+.availability-options button[aria-pressed="true"] { background: #d3f3a6; color: #14382b; border-color: #d3f3a6; }
+.availability-options button:focus-visible { outline-color: white; outline-offset: 2px; }
+.decision-outcome { border-top: 1px solid #427064; padding-top: 13px; }
+.decision-outcome strong { display: block; font-size: 17px; line-height: 1.6; color: #e6f8ce; }
+.decision-outcome p { font-size: 14px; line-height: 1.7; margin-top: 3px; color: #e3f0e8; }
+@media (max-width: 890px) {
+  .decision-preview { padding: 19px 20px; }
+}
+@media (max-width: 730px) {
+  .decision-preview { padding: 17px 18px; border-radius: 13px; }
+  .availability-options { gap: 6px; }
+  .availability-options button { font-size: 13px; min-height: 42px; }
+  .decision-outcome strong { font-size: 16px; }
+}
+@media (max-width: 380px) {
+  .decision-preview { padding-inline: 14px; }
+  .availability-options button { font-size: 12px; }
+}

@@ -5,6 +5,7 @@ import { mockAnalysis, exampleJd, exampleBackground } from "../lib/jd-lens/mock-
 import { validateGeneratedAnalysis } from "../lib/jd-lens/validate-analysis.ts";
 import { actionText, reportText } from "../lib/jd-lens/report.ts";
 import { redactContacts } from "../lib/jd-lens/privacy.ts";
+import { availabilityExamples } from "../lib/jd-lens/availability.ts";
 
 function workspace(saveAnalysisHistory, modelAvailable = true) {
   return componentHarness("components/jd-lens/JdLensDemo.tsx", { props: { modelAvailable }, extraDoubles: {
@@ -14,8 +15,29 @@ function workspace(saveAnalysisHistory, modelAvailable = true) {
     "@/lib/jd-lens/validate-analysis": { validateAnalysis: validateGeneratedAnalysis },
     "@/lib/jd-lens/privacy": { redactContacts },
     "./Icon": "icon", "./ManualReview": "manual-review", "./AnalysisResult": "report",
+    "./DecisionPreview": "preview",
   } });
 }
+
+test("the availability example changes the next step without a submission", async (t) => {
+  const network = t.mock.method(globalThis, "fetch", async () => assert.fail("no network"));
+  const start = t.mock.fn();
+  const ui = componentHarness("components/jd-lens/DecisionPreview.tsx", {
+    props: { onStart: start }, extraDoubles: { "@/lib/jd-lens/availability": { availabilityExamples } },
+  });
+  assert.match(ui.text(), /出勤达标/);
+  await ui.click("只能去 2 天");
+  assert.match(ui.text(), /先问清出勤/);
+  assert.doesNotMatch(ui.text(), /出勤达标/);
+  await ui.click("课表还没定");
+  assert.match(ui.text(), /待确认/);
+  await ui.click("能去 3 天");
+  assert.match(ui.text(), /加分项/);
+  assert.equal(start.mock.callCount(), 0);
+  await ui.click("核对我的 JD");
+  assert.equal(start.mock.callCount(), 1);
+  assert.equal(network.mock.callCount(), 0);
+});
 
 test("the sample uses actual JD excerpts, passes generation checks and exports checked actions", () => {
   assert.equal(validateGeneratedAnalysis(mockAnalysis), true);
